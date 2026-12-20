@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isAddress } from "viem";
+import { evaluateMigrationPlan } from "../src/lib/anti-leak.ts";
+import { routedFetch } from "../src/lib/nym-router.ts";
+import {
+  buildCleanUsersGroup,
+  createCleanReputationIdentity,
+  deriveNullifierHash,
+} from "../src/lib/sybil-proof.ts";
 
 test("all demo wallet addresses are valid EIP-55 checksummed EVM addresses", () => {
   const demoAddresses = [
@@ -14,10 +21,63 @@ test("all demo wallet addresses are valid EIP-55 checksummed EVM addresses", () 
   }
 });
 
-test("node crypto generates 32-byte high-entropy IKM seeds", () => {
-  const a = new Uint8Array(32);
-  const b = new Uint8Array(32);
-  crypto.getRandomValues(a);
-  crypto.getRandomValues(b);
-  assert.notDeepEqual(a, b);
+test("anti-leak guard blocks direct gas funding, 1-chunk exits, and sub-15m delays", () => {
+  const unsafe = evaluateMigrationPlan({
+    totalAmountBnb: 1.5,
+    splitCount: 1,
+    minDelayMinutes: 5,
+    fundGasFromOldWallet: true,
+    useMixnetForBroadcast: false,
+  });
+
+  assert.equal(unsafe.safe, false);
+  assert.equal(unsafe.warnings.length, 3);
+  assert.ok(unsafe.scorePenalty >= 91);
+
+  const safe = evaluateMigrationPlan({
+    totalAmountBnb: 1.5,
+    splitCount: 3,
+    minDelayMinutes: 30,
+    fundGasFromOldWallet: false,
+    useMixnetForBroadcast: true,
+  });
+
+  assert.equal(safe.safe, true);
+  assert.equal(safe.warnings.length, 0);
+  assert.equal(safe.suggestedChunks.length, 3);
+  const sum = safe.suggestedChunks.reduce((acc, v) => acc + Number.parseFloat(v), 0);
+  assert.ok(Math.abs(sum - 1.5) < 0.001, `Split chunks must sum to 1.5, got ${sum}`);
+});
+
+test("nym-router fails closed and logs blocked route when Strict Bypass Guard is ON", async () => {
+  const logs = [];
+  await assert.rejects(
+    () =>
+      routedFetch(
+        "https://bsc-dataseed.binance.org/",
+        { method: "POST" },
+        {
+          flowName: "Test Bypass Guard",
+          preferMixnet: true,
+          strictBypassGuard: true,
+          skipAutoConnect: true,
+          onLog: (entry) => logs.push(entry),
+        }
+      ),
+    /Bypass Guard blocked clearnet fallback/
+  );
+
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0].route, "blocked");
+  assert.equal(logs[0].status, "blocked-bypass");
+});
+
+test("semaphore identity commitment & nullifier derivation reject reuse deterministically", async () => {
+  const id = createCleanReputationIdentity("random-test-seed-01");
+  const group = buildCleanUsersGroup(id.commitment);
+  assert.equal(group.size, 5);
+
+  const n1 = await deriveNullifierHash(id.commitment, "bnb-clean-human-v1");
+  const n2 = await deriveNullifierHash(id.commitment, "bnb-clean-human-v1");
+  assert.equal(n1, n2);
 });

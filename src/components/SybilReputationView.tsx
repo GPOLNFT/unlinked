@@ -126,7 +126,9 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
               className="flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.985] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <Fingerprint className="h-4 w-4" />
-              {claimState ? "Test Double-Claim (Should Reject)" : "Mint Semaphore ZK Proof"}
+              {claimState
+                ? "Test Double-Claim (Should Reject)"
+                : "Generate Semaphore Identity Prototype"}
             </button>
 
             {usedNullifiers.length > 0 && (
@@ -163,7 +165,7 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
               <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span className="font-semibold">
-                  Verified Clean Human on Fresh Wallet (Zero Link to Old Address)
+                  Prototype Identity Verified Locally (Local Nullifier Registry, No On-Chain Verifier)
                 </span>
               </div>
 
@@ -193,9 +195,9 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
                   </span>
                 </div>
                 <div>
-                  <span className="text-zinc-500">Anonymity Set Size: </span>
+                  <span className="text-zinc-500">Simulated Anonymity Set: </span>
                   <span className="text-emerald-600 dark:text-emerald-300">
-                    {claimState.groupSize} verified members
+                    {claimState.groupSize} members (4 seed + local)
                   </span>
                 </div>
               </div>

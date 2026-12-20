@@ -531,7 +531,9 @@ export function NymRoutingView({
                         className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium ${
                           entry.route === "mixnet"
                             ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                            : "bg-zinc-100 text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-300"
+                            : entry.route === "blocked"
+                              ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                              : "bg-zinc-100 text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-300"
                         }`}
                       >
                         {entry.route}

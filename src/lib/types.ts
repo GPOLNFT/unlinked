@@ -64,7 +64,7 @@ export interface RoutingFlowEntry {
   timestamp: string;
   flowName: string;
   endpoint: string;
-  route: "mixnet" | "clearnet";
+  route: "mixnet" | "clearnet" | "blocked";
   latencyMs: number;
   status: "ok" | "blocked-bypass" | "fallback" | "error";
   note: string;

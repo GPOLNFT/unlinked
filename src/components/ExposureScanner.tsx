@@ -101,7 +101,7 @@ export function ExposureScanner({
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-amber-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-amber-400/40 dark:hover:bg-white/[0.06]"
             >
-              Sample: Exposed Whale (87/100)
+              Scenario: Exposed Whale (87/100)
             </button>
             <button
               type="button"
@@ -111,7 +111,7 @@ export function ExposureScanner({
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-rose-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-rose-400/40 dark:hover:bg-white/[0.06]"
             >
-              Sample: Sybil Cluster (92/100)
+              Scenario: Sybil Cluster (92/100)
             </button>
             <button
               type="button"
@@ -121,7 +121,7 @@ export function ExposureScanner({
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-emerald-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06]"
             >
-              Sample: Unlinked Wallet (12/100)
+              Scenario: Unlinked Wallet (12/100)
             </button>
           </div>
         </div>
@@ -193,7 +193,7 @@ export function ExposureScanner({
                 }`}
               >
                 {report.dataMode === "demo-sample"
-                  ? "Demo Sample Data"
+                  ? "Simulated Scenario (Offline Preset)"
                   : report.dataMode === "bscscan-live"
                     ? "Live BSC RPC + BscScan"
                     : "Live BSC RPC"}

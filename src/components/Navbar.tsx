@@ -90,27 +90,27 @@ export function Navbar({
 }: NavbarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#FBFBFC]/85 backdrop-blur-xl transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#08090A]/85">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-8">
         {/* Top Tier: Prominent Brand + Utility Controls */}
-        <div className="flex items-center justify-between gap-4 py-4">
-          <div className="flex items-center gap-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 py-3.5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
             <UnlinkedLogo />
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span className="text-xl font-bold tracking-[-0.03em] text-zinc-950 dark:text-white">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-lg font-bold tracking-[-0.03em] text-zinc-950 sm:text-xl dark:text-white">
                   Unlinked
                 </span>
-                <span className="whitespace-nowrap rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                <span className="hidden whitespace-nowrap rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 sm:inline-flex dark:text-amber-300">
                   BNB Privacy Suite
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="hidden truncate text-xs text-zinc-500 sm:block dark:text-zinc-400">
                 See what they see. Then disappear.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <select
               aria-label="Select BNB Network"
               value={network}
@@ -195,9 +195,9 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Second Tier: Spacious Apple/Linear Segmented Navigation */}
+        {/* Second Tier: Responsive 2x2 on Mobile, Single-Row Segmented Nav on Desktop */}
         <div className="pb-3.5">
-          <nav className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-zinc-200/80 bg-zinc-100/80 p-1.5 dark:border-white/[0.06] dark:bg-white/[0.03]">
+          <nav className="grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-200/80 bg-zinc-100/80 p-1.5 sm:flex sm:items-center dark:border-white/[0.06] dark:bg-white/[0.03]">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -206,7 +206,7 @@ export function Navbar({
                   key={tab.id}
                   type="button"
                   onClick={() => onTabChange(tab.id)}
-                  className={`flex flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.985] ${
+                  className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.985] sm:flex-1 sm:px-4 ${
                     active
                       ? "bg-white text-zinc-950 shadow-[0_1px_3px_rgba(0,0,0,0.08)] dark:bg-white/[0.11] dark:text-white dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)]"
                       : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
