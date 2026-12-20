@@ -1,6 +1,7 @@
 import type { LatencyBenchmarkRow, RoutingFlowEntry } from "./types";
 
 export interface EchoComparison {
+  serviceName: string;
   clearnetIp: string | null;
   mixnetIp: string | null;
   clearnetLatencyMs: number | null;
@@ -14,6 +15,7 @@ type MixFetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 let cachedMixFetch: MixFetchFn | null = null;
 let mixnetStatus: "disconnected" | "connecting" | "connected" | "error" = "disconnected";
 let lastMixnetError: string | null = null;
+let inFlightConnect: Promise<{ ok: boolean; error?: string }> | null = null;
 
 export function getMixnetConnectionStatus() {
   return {
@@ -34,31 +36,44 @@ export async function connectNymMixnet(timeoutMs = 15000): Promise<{
     return { ok: true };
   }
 
+  // Deduplicate concurrent connection attempts (e.g. Promise.all RPC scans)
+  if (inFlightConnect) {
+    return inFlightConnect;
+  }
+
   mixnetStatus = "connecting";
   lastMixnetError = null;
 
-  try {
-    const mod = await import("@nymproject/mix-fetch");
-    const setupPromise = mod.createMixFetch();
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(
-        () => reject(new Error("Nym gateway handshake timed out after 15s")),
-        timeoutMs
-      )
-    );
+  inFlightConnect = (async () => {
+    try {
+      const mod = await import("@nymproject/mix-fetch");
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const setupPromise = mod.createMixFetch();
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error("Nym gateway handshake timed out after 15s")),
+          timeoutMs
+        );
+      });
 
-    const fn = (await Promise.race([setupPromise, timeoutPromise])) as MixFetchFn;
-    cachedMixFetch = fn;
-    mixnetStatus = "connected";
-    return { ok: true };
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Failed to initialize Nym mix-fetch";
-    mixnetStatus = "error";
-    lastMixnetError = message;
-    cachedMixFetch = null;
-    return { ok: false, error: message };
-  }
+      const fn = (await Promise.race([setupPromise, timeoutPromise])) as MixFetchFn;
+      if (timer) clearTimeout(timer);
+      cachedMixFetch = fn;
+      mixnetStatus = "connected";
+      return { ok: true };
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to initialize Nym mix-fetch";
+      mixnetStatus = "error";
+      lastMixnetError = message;
+      cachedMixFetch = null;
+      return { ok: false, error: message };
+    } finally {
+      inFlightConnect = null;
+    }
+  })();
+
+  return inFlightConnect;
 }
 
 export async function disconnectNymMixnet(): Promise<void> {
@@ -72,13 +87,14 @@ export async function disconnectNymMixnet(): Promise<void> {
     cachedMixFetch = null;
     mixnetStatus = "disconnected";
     lastMixnetError = null;
+    inFlightConnect = null;
   }
 }
 
 /**
  * Executes a fetch request either through Nym Mixnet or Clearnet.
- * Enforces the Bypass Guard: if requireMixnet is true and the tunnel is down,
- * it refuses to silently fall back to clearnet unless allowFallback is explicitly set.
+ * Enforces the Bypass Guard: if preferMixnet and strictBypassGuard are true
+ * and the tunnel is down or fails, it refuses to silently fall back to clearnet.
  */
 export async function routedFetch(
   url: string,
@@ -87,6 +103,7 @@ export async function routedFetch(
     flowName: string;
     preferMixnet: boolean;
     strictBypassGuard: boolean;
+    skipAutoConnect?: boolean;
     onLog?: (entry: RoutingFlowEntry) => void;
   }
 ): Promise<{ response: Response; route: "mixnet" | "clearnet"; latencyMs: number }> {
@@ -94,9 +111,26 @@ export async function routedFetch(
 
   if (options.preferMixnet) {
     if (!cachedMixFetch || mixnetStatus !== "connected") {
-      const conn = await connectNymMixnet();
-      if (!conn.ok) {
+      if (options.skipAutoConnect) {
         if (options.strictBypassGuard) {
+          const latencyMs = Math.round(performance.now() - start);
+          options.onLog?.({
+            id: crypto.randomUUID(),
+            timestamp: new Date().toISOString(),
+            flowName: options.flowName,
+            endpoint: url,
+            route: "mixnet",
+            latencyMs,
+            status: "blocked-bypass",
+            note: "Bypass Guard blocked clearnet fallback while Nym tunnel was offline",
+          });
+          throw new Error(
+            "Bypass Guard blocked clearnet fallback: Nym tunnel is offline and Strict Bypass Guard is ON."
+          );
+        }
+      } else {
+        const conn = await connectNymMixnet();
+        if (!conn.ok && options.strictBypassGuard) {
           const entry: RoutingFlowEntry = {
             id: crypto.randomUUID(),
             timestamp: new Date().toISOString(),
@@ -149,7 +183,6 @@ export async function routedFetch(
     }
   }
 
-  // Clearnet path (either intentionally selected or fallback when Strict Guard is off)
   const res = await fetch(url, init);
   const latencyMs = Math.round(performance.now() - start);
   options.onLog?.({
@@ -184,14 +217,15 @@ export function buildRoutingReportMarkdown(params: {
     `Generated: ${new Date().toISOString()}`,
     `Strict Bypass Guard: ${strictBypassGuard ? "ENABLED (fails closed if mixnet is offline)" : "DISABLED"}`,
     "",
-    "## 1. Outbound Flow Coverage Summary",
+    "## 1. Outbound Flow Coverage & Clearnet Exceptions",
     `- Mixnet-routed requests: ${mixnetCount}`,
     `- Clearnet requests: ${clearnetCount}`,
     `- Bypass attempts blocked: ${blockedCount}`,
+    "- Clearnet Exception (Documented): Browser wallet tx broadcast (`window.ethereum` EIP-1193) uses the user's MetaMask/Rabby RPC provider outside `routedFetch`. Static Next.js assets load over standard HTTPS.",
     "",
-    "## 2. Source IP Comparison (Echo Service)",
+    "## 2. Source IP Comparison (Same Echo Service)",
     echo
-      ? `- Clearnet Observed IP: \`${echo.clearnetIp ?? "N/A"}\` (${echo.clearnetLatencyMs ?? "-"} ms)\n- Mixnet Exit IP: \`${echo.mixnetIp ?? "Unavailable"}\` (${echo.mixnetLatencyMs ?? "-"} ms)\n- Note: ${echo.mixnetNote}`
+      ? `- Service: \`${echo.serviceName}\`\n- Clearnet Observed IP: \`${echo.clearnetIp ?? "N/A"}\` (${echo.clearnetLatencyMs ?? "-"} ms)\n- Mixnet Exit IP: \`${echo.mixnetIp ?? "Unavailable"}\` (${echo.mixnetLatencyMs ?? "-"} ms)\n- Note: ${echo.mixnetNote}`
       : "- Echo IP comparison has not been run in this session yet.",
     "",
     "## 3. Three-Flow Latency Comparison (BNB Chain RPC)",

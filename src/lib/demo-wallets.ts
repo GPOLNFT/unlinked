@@ -2,7 +2,7 @@ import { ExposureReport } from "./types";
 
 export const DEMO_WALLETS: Record<string, ExposureReport> = {
   whale: {
-    address: "0x8894E0a0c962CB723c1976a4421c95949bE2D4E3",
+    address: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
     network: "bsc-mainnet",
     dataMode: "demo-sample",
     scannedViaMixnet: false,
@@ -51,7 +51,7 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
     linkedWallets: [
       {
         id: "target",
-        address: "0x8894E0a0c962CB723c1976a4421c95949bE2D4E3",
+        address: "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
         label: "Scanned Wallet",
         role: "target",
         txCount: 412,
@@ -118,7 +118,7 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
     ],
   },
   farmer: {
-    address: "0x4B2190c8E1124f9b7D002A34890e7712c91A2B10",
+    address: "0x4b2190C8E1124f9b7D002A34890e7712C91a2B10",
     network: "bsc-mainnet",
     dataMode: "demo-sample",
     scannedViaMixnet: false,
@@ -160,7 +160,7 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
     linkedWallets: [
       {
         id: "target",
-        address: "0x4B2190c8E1124f9b7D002A34890e7712c91A2B10",
+        address: "0x4b2190C8E1124f9b7D002A34890e7712C91a2B10",
         label: "Scanned Wallet",
         role: "target",
         txCount: 189,
@@ -220,7 +220,7 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
     ],
   },
   fresh: {
-    address: "0x9F0271B44A90E112c38D8a1044E20911F8843C11",
+    address: "0x9f0271B44a90E112c38d8a1044e20911f8843C11",
     network: "bsc-testnet",
     dataMode: "demo-sample",
     scannedViaMixnet: true,
@@ -262,7 +262,7 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
     linkedWallets: [
       {
         id: "target",
-        address: "0x9F0271B44A90E112c38D8a1044E20911F8843C11",
+        address: "0x9f0271B44a90E112c38d8a1044e20911f8843C11",
         label: "Fresh Unlinked Wallet",
         role: "fresh",
         txCount: 3,

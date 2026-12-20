@@ -26,7 +26,7 @@ interface CleanWizardProps {
   connectedAddress: string | null;
   onConnectWallet: () => Promise<string | null>;
   onEnableMixnet: () => Promise<void>;
-  onCompareFreshScore: () => void;
+  onScanFreshAddress: (address: string) => Promise<void>;
   onProceedToSybilProof: () => void;
 }
 
@@ -36,11 +36,11 @@ export function CleanWizard({
   connectedAddress,
   onConnectWallet,
   onEnableMixnet,
-  onCompareFreshScore,
+  onScanFreshAddress,
   onProceedToSybilProof,
 }: CleanWizardProps) {
   const [freshAddress, setFreshAddress] = useState(
-    "0x9F0271B44A90E112c38D8a1044E20911F8843C11"
+    "0x9f0271B44a90E112c38d8a1044e20911f8843C11"
   );
   const [amountBnb, setAmountBnb] = useState("0.01");
   const [splitCount, setSplitCount] = useState(3);
@@ -304,13 +304,21 @@ export function CleanWizard({
 
             <button
               type="button"
-              onClick={onCompareFreshScore}
+              onClick={() => onScanFreshAddress(freshAddress)}
               className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
             >
-              Re-Scan Fresh Wallet (87 to 12)
+              Re-Scan Fresh Wallet (Live RPC)
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
+
+          {evaluation.recommendations.length > 0 && (
+            <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3.5 text-xs text-amber-800 dark:text-amber-200">
+              {evaluation.recommendations.map((rec) => (
+                <p key={rec}>- {rec}</p>
+              ))}
+            </div>
+          )}
 
           {txError && (
             <div className="animate-fade-up rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
@@ -351,7 +359,7 @@ export function CleanWizard({
             <div className="animate-fade-up rounded-xl border border-sky-500/30 bg-sky-500/10 p-4 text-xs text-sky-900 dark:text-sky-100">
               <div className="flex items-center gap-2 font-semibold text-sky-700 dark:text-sky-300">
                 <CheckCircle2 className="h-4 w-4" />
-                AnomaPay Shielded Keyring &amp; PayAddress Generated (@anomaorg/anoma-app-sdk)
+                AnomaPay Shielded Keyring &amp; PayAddress Preview (@anomaorg/anoma-app-sdk)
               </div>
               <div className="mt-2.5 space-y-1.5 rounded-lg border border-sky-500/20 bg-white/70 p-3 font-mono text-[11px] dark:bg-[#08090A]/80">
                 <div className="break-all">

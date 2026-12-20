@@ -41,15 +41,12 @@ export async function createAnomaShieldedBundle(params: {
 }): Promise<AnomaShieldedBundle> {
   await ensureAnomaSdk();
 
-  const seedBytes = new TextEncoder().encode(
-    `unlinked:anomapay:${params.destinationAddress}:${Date.now()}`
-  );
   const ikm = new Uint8Array(32);
-  ikm.set(seedBytes.slice(0, 32));
+  crypto.getRandomValues(ikm);
 
   const keyring: UserKeyring = createUserKeyringFromIkm(
     ikm,
-    "unlinked-anomapay-v1"
+    `unlinked-anomapay-v1:${params.destinationAddress}`
   );
   const payAddress = getPayAddressFromKeyring(keyring);
   const pubKeys = getUserPublicKeysFromKeyring(keyring);

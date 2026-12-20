@@ -36,7 +36,7 @@ export function ExposureScanner({
   onProceedToClean,
 }: ExposureScannerProps) {
   const [inputAddress, setInputAddress] = useState(
-    report?.address ?? "0x8894E0a0c962CB723c1976a4421c95949bE2D4E3"
+    report?.address ?? "0x742d35Cc6634C0532925a3b844Bc454e4438f44e"
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -96,7 +96,7 @@ export function ExposureScanner({
             <button
               type="button"
               onClick={() => {
-                setInputAddress("0x8894E0a0c962CB723c1976a4421c95949bE2D4E3");
+                setInputAddress("0x742d35Cc6634C0532925a3b844Bc454e4438f44e");
                 onLoadDemo("whale");
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-amber-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-amber-400/40 dark:hover:bg-white/[0.06]"
@@ -106,7 +106,7 @@ export function ExposureScanner({
             <button
               type="button"
               onClick={() => {
-                setInputAddress("0x4B2190c8E1124f9b7D002A34890e7712c91A2B10");
+                setInputAddress("0x4b2190C8E1124f9b7D002A34890e7712C91a2B10");
                 onLoadDemo("farmer");
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-rose-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-rose-400/40 dark:hover:bg-white/[0.06]"
@@ -116,7 +116,7 @@ export function ExposureScanner({
             <button
               type="button"
               onClick={() => {
-                setInputAddress("0x9F0271B44A90E112c38D8a1044E20911F8843C11");
+                setInputAddress("0x9f0271B44a90E112c38d8a1044e20911f8843C11");
                 onLoadDemo("fresh");
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-emerald-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06]"
@@ -134,7 +134,7 @@ export function ExposureScanner({
               value={inputAddress}
               onChange={(e) => setInputAddress(e.target.value)}
               placeholder="Paste any BSC / EVM address (0x...)"
-              className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/80 py-4 pl-11 pr-4 font-mono text-sm text-zinc-950 placeholder:text-zinc-400 transition-all focus:border-zinc-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-950/5 dark:border-white/[0.09] dark:bg-[#08090A] dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-white/25 dark:focus:ring-white/5"
+              className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/80 py-4 pl-11 pr-4 font-mono text-sm text-zinc-950 placeholder:text-zinc-500 transition-all focus:border-zinc-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-950/5 dark:border-white/[0.09] dark:bg-[#08090A] dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-white/25 dark:focus:ring-white/5"
             />
           </div>
           <button

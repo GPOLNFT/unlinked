@@ -1,4 +1,4 @@
-import { encodeFunctionData, formatUnits, isAddress } from "viem";
+import { encodeFunctionData, formatUnits, getAddress, isAddress } from "viem";
 import { routedFetch } from "./nym-router";
 import type {
   ExposureFactor,
@@ -178,23 +178,24 @@ export async function scanBscWallet(params: {
   const { address, network, preferMixnet, strictBypassGuard, bscscanApiKey, onLog } =
     params;
 
-  if (!isAddress(address)) {
+  if (!isAddress(address, { strict: false })) {
     throw new Error("Invalid EVM/BSC wallet address format.");
   }
 
+  const normalizedAddress = getAddress(address.toLowerCase());
   const rpcUrl = RPC_URLS[network];
   const rpcOpts = { preferMixnet, strictBypassGuard, onLog };
 
   const [balRes, nonceRes, codeRes] = await Promise.all([
-    jsonRpcCall(rpcUrl, "eth_getBalance", [address, "latest"], {
+    jsonRpcCall(rpcUrl, "eth_getBalance", [normalizedAddress, "latest"], {
       ...rpcOpts,
       flowName: "RPC eth_getBalance",
     }),
-    jsonRpcCall(rpcUrl, "eth_getTransactionCount", [address, "latest"], {
+    jsonRpcCall(rpcUrl, "eth_getTransactionCount", [normalizedAddress, "latest"], {
       ...rpcOpts,
       flowName: "RPC eth_getTransactionCount",
     }),
-    jsonRpcCall(rpcUrl, "eth_getCode", [address, "latest"], {
+    jsonRpcCall(rpcUrl, "eth_getCode", [normalizedAddress, "latest"], {
       ...rpcOpts,
       flowName: "RPC eth_getCode",
     }),
@@ -222,7 +223,7 @@ export async function scanBscWallet(params: {
     const callData = encodeFunctionData({
       abi: BALANCE_OF_ABI,
       functionName: "balanceOf",
-      args: [address as `0x${string}`],
+      args: [normalizedAddress as `0x${string}`],
     });
 
     const tokenChecks = await Promise.allSettled(
@@ -275,7 +276,7 @@ export async function scanBscWallet(params: {
   const linkedWallets: LinkedWalletNode[] = [
     {
       id: "target",
-      address,
+      address: normalizedAddress,
       label: isContract ? "Smart Contract" : "Scanned Wallet",
       role: "target",
       txCount,
@@ -287,7 +288,7 @@ export async function scanBscWallet(params: {
   // Optional BscScan Free Tier txlist enrichment
   if (bscscanApiKey && bscscanApiKey.trim().length > 5) {
     const chainId = network === "bsc-mainnet" ? 56 : 97;
-    const url = `https://api.etherscan.io/v2/api?chainid=${chainId}&module=account&action=txlist&address=${address}&page=1&offset=50&sort=desc&apikey=${encodeURIComponent(bscscanApiKey.trim())}`;
+    const url = `https://api.etherscan.io/v2/api?chainid=${chainId}&module=account&action=txlist&address=${normalizedAddress}&page=1&offset=50&sort=desc&apikey=${encodeURIComponent(bscscanApiKey.trim())}`;
     try {
       const { response } = await routedFetch(
         url,
@@ -428,7 +429,7 @@ export async function scanBscWallet(params: {
   const finalScore = Math.min(100, score);
 
   return {
-    address,
+    address: normalizedAddress,
     network,
     dataMode,
     scannedViaMixnet: balRes.route === "mixnet",

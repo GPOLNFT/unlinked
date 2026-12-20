@@ -1,5 +1,14 @@
 import type { AntiLeakEvaluation } from "./types";
 
+function cryptoRandomUnit(): number {
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return arr[0] / 0xffffffff;
+  }
+  return 0.5;
+}
+
 export function evaluateMigrationPlan(params: {
   totalAmountBnb: number;
   splitCount: number;
@@ -25,7 +34,7 @@ export function evaluateMigrationPlan(params: {
       "CRITICAL LEAK: Funding gas for your fresh wallet from the old wallet creates a permanent, direct on-chain link."
     );
     recommendations.push(
-      "Disable old-wallet gas funding. Fund the fresh wallet via the shielded relayer / AnomaPay exit instead."
+      "Disable old-wallet gas funding. Fund the fresh wallet via a shielded relayer instead."
     );
   }
 
@@ -35,7 +44,7 @@ export function evaluateMigrationPlan(params: {
       "AMOUNT CORRELATION: Depositing and withdrawing the exact same amount (1 chunk) lets chain analysts match input to output."
     );
     recommendations.push(
-      "Split into 3 or more uneven chunks (e.g. 37% / 41% / 22%) so amounts never match 1:1."
+      "Split into 3 or more uneven chunks so amounts never match 1:1."
     );
   }
 
@@ -45,30 +54,26 @@ export function evaluateMigrationPlan(params: {
       "TIMING CORRELATION: Withdrawing within 15 minutes of deposit narrows the anonymity set dramatically."
     );
     recommendations.push(
-      "Spread withdrawals across randomized windows (minimum 30-90 minutes apart)."
+      "Spread withdrawals across randomized windows (minimum 15+ minutes apart)."
     );
   }
 
   if (!useMixnetForBroadcast) {
-    scorePenalty += 12;
-    warnings.push(
-      "IP METADATA LEAK: Broadcasting directly over clearnet lets the RPC provider link your home IP to both wallets."
+    recommendations.push(
+      "Nym Mixnet is currently OFF: enable Nym Mixnet in the top bar to shield RPC queries. Note that browser wallet (MetaMask) tx broadcast always uses your wallet's own RPC (clearnet exception)."
     );
-    recommendations.push("Enable Nym Mixnet routing for RPC and relayer calls.");
   }
 
-  // Generate uneven, natural-looking split chunks that sum to totalAmountBnb
+  // Generate randomized uneven split chunks that sum to totalAmountBnb
   const safeSplits = Math.max(1, splitCount);
-  const weights =
-    safeSplits === 1
-      ? [1]
-      : safeSplits === 2
-        ? [0.63, 0.37]
-        : safeSplits === 3
-          ? [0.41, 0.36, 0.23]
-          : [0.31, 0.27, 0.24, 0.18];
+  const rawWeights = Array.from(
+    { length: safeSplits },
+    () => 0.5 + cryptoRandomUnit()
+  );
+  const weightSum = rawWeights.reduce((acc, w) => acc + w, 0);
+  const weights = rawWeights.map((w) => w / weightSum);
 
-  const suggestedChunks = weights.slice(0, safeSplits).map((w, idx) => {
+  const suggestedChunks = weights.map((w, idx) => {
     if (idx === safeSplits - 1) {
       const priorSum = weights
         .slice(0, safeSplits - 1)
@@ -78,9 +83,11 @@ export function evaluateMigrationPlan(params: {
     return (totalAmountBnb * w).toFixed(4);
   });
 
-  const suggestedDelaysMinutes = Array.from({ length: safeSplits }, (_, idx) =>
-    idx === 0 ? Math.max(minDelayMinutes, 15) : Math.max(minDelayMinutes, 15) * (idx + 1) + idx * 17
-  );
+  const baseDelay = Math.max(minDelayMinutes, 15);
+  const suggestedDelaysMinutes = Array.from({ length: safeSplits }, (_, idx) => {
+    const jitter = Math.round(cryptoRandomUnit() * 14);
+    return baseDelay * (idx + 1) + idx * 12 + jitter;
+  });
 
   return {
     safe: warnings.length === 0,

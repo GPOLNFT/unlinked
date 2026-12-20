@@ -61,34 +61,45 @@ export function NymRoutingView({
 
   const runEchoComparison = async () => {
     setEchoLoading(true);
+    const echoUrl = "https://api.ipify.org?format=json";
     try {
       const clearStart = performance.now();
-      const clearRes = await fetch("/api/echo");
-      const clearJson = (await clearRes.json()) as { observedIp?: string };
+      let clearIp = "Unavailable";
+      let serviceName = "api.ipify.org (Same-Service Echo)";
+      try {
+        const clearRes = await fetch(echoUrl);
+        const clearJson = (await clearRes.json()) as { ip?: string };
+        clearIp = clearJson.ip ?? "Unavailable";
+      } catch {
+        const fallbackRes = await fetch("/api/echo");
+        const fallbackJson = (await fallbackRes.json()) as { observedIp?: string };
+        clearIp = fallbackJson.observedIp ?? "127.0.0.1";
+        serviceName = "/api/echo (Fallback)";
+      }
       const clearnetLatencyMs = Math.round(performance.now() - clearStart);
 
       onAddLog({
         id: crypto.randomUUID(),
         timestamp: new Date().toISOString(),
-        flowName: "Echo IP Check (Clearnet Baseline)",
-        endpoint: "/api/echo",
+        flowName: `Echo IP Check (Clearnet: ${serviceName})`,
+        endpoint: echoUrl,
         route: "clearnet",
         latencyMs: clearnetLatencyMs,
         status: "ok",
-        note: "Intentional baseline IP check for routing report comparison",
+        note: "Baseline clearnet IP check against same echo service",
       });
 
       let mixnetIp: string | null = null;
       let mixnetLatencyMs: number | null = null;
-      let mixnetNote = "Enable Nym Mixnet to compare exit node IP.";
+      let mixnetNote = "Enable Nym Mixnet to compare exit node IP on the same echo service.";
 
       if (mixnetEnabled) {
         try {
           const { response, latencyMs } = await routedFetch(
-            "https://api.ipify.org?format=json",
+            echoUrl,
             { method: "GET" },
             {
-              flowName: "Echo IP Check (Nym Mixnet)",
+              flowName: `Echo IP Check (Mixnet: ${serviceName})`,
               preferMixnet: true,
               strictBypassGuard: true,
               onLog: onAddLog,
@@ -98,7 +109,7 @@ export function NymRoutingView({
           mixnetIp = mixJson.ip ?? "Hidden via Nym Exit";
           mixnetLatencyMs = latencyMs;
           mixnetNote =
-            "External echo service observed Nym exit gateway IP instead of local IP.";
+            "Same echo service (api.ipify.org) observed Nym exit gateway IP instead of clearnet IP.";
         } catch (err) {
           mixnetNote =
             err instanceof Error
@@ -108,7 +119,8 @@ export function NymRoutingView({
       }
 
       setEchoResult({
-        clearnetIp: clearJson.observedIp ?? "127.0.0.1",
+        serviceName,
+        clearnetIp: clearIp,
         mixnetIp,
         clearnetLatencyMs,
         mixnetLatencyMs,
@@ -207,27 +219,37 @@ export function NymRoutingView({
       return;
     }
 
-    if (!strictBypassGuard) {
-      setBypassTestMessage(
-        "Strict Bypass Guard is OFF: Requests would fall back to clearnet while Nym is offline. Turn Strict Bypass Guard ON to fail closed."
+    try {
+      await routedFetch(
+        "https://bsc-dataseed.binance.org/",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            method: "eth_blockNumber",
+            params: [],
+            id: 1,
+          }),
+        },
+        {
+          flowName: "Bypass Guard Verification Test",
+          preferMixnet: true,
+          strictBypassGuard,
+          skipAutoConnect: true,
+          onLog: onAddLog,
+        }
       );
-      return;
+      setBypassTestMessage(
+        "Strict Bypass Guard is OFF: Request fell back to clearnet while Nym was offline. Turn Strict Bypass Guard ON to fail closed."
+      );
+    } catch (err) {
+      setBypassTestMessage(
+        err instanceof Error
+          ? err.message
+          : "Bypass Guard blocked accidental clearnet leak."
+      );
     }
-
-    onAddLog({
-      id: crypto.randomUUID(),
-      timestamp: new Date().toISOString(),
-      flowName: "Bypass Guard Verification Test",
-      endpoint: "https://bsc-dataseed.binance.org/",
-      route: "mixnet",
-      latencyMs: 0,
-      status: "blocked-bypass",
-      note: "Bypass Guard blocked clearnet fallback because Nym Mixnet is offline",
-    });
-
-    setBypassTestMessage(
-      "Bypass Guard Blocked Clearnet Leak: Nym Mixnet is offline and Strict Bypass Guard is ON, so clearnet fallback was refused."
-    );
   };
 
   const downloadReport = (format: "md" | "json") => {

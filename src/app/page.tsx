@@ -160,9 +160,9 @@ export default function HomePage() {
                 await handleToggleMixnet();
               }
             }}
-            onCompareFreshScore={() => {
-              handleLoadDemo("fresh");
+            onScanFreshAddress={async (addr) => {
               setActiveTab("scanner");
+              await handleScanAddress(addr);
             }}
             onProceedToSybilProof={() => setActiveTab("reputation")}
           />
@@ -184,7 +184,7 @@ export default function HomePage() {
         {activeTab === "reputation" && <SybilReputationView report={report} />}
       </main>
 
-      <footer className="border-t border-zinc-200/70 py-6 text-center text-xs text-zinc-500 dark:border-white/[0.06] dark:text-zinc-500">
+      <footer className="border-t border-zinc-200/70 py-6 text-center text-xs text-zinc-600 dark:border-white/[0.06] dark:text-zinc-400">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 sm:flex-row sm:px-8">
           <span>Unlinked - BNB Chain Privacy &amp; Exposure Audit</span>
           <div className="flex flex-wrap items-center gap-2">

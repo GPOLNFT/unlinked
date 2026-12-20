@@ -100,7 +100,7 @@ export function Navbar({
                 <span className="text-xl font-bold tracking-[-0.03em] text-zinc-950 dark:text-white">
                   Unlinked
                 </span>
-                <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                <span className="whitespace-nowrap rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                   BNB Privacy Suite
                 </span>
               </div>
@@ -216,7 +216,7 @@ export function Navbar({
                     className={`font-mono text-[10px] ${
                       active
                         ? "text-amber-600 dark:text-amber-400"
-                        : "text-zinc-400 dark:text-zinc-600"
+                        : "text-zinc-500 dark:text-zinc-400"
                     }`}
                   >
                     {tab.step}

@@ -1,30 +1,80 @@
 # Unlinked
 
-**Unlinked shows what any stranger can learn from your BNB Chain wallet in 30 seconds, then helps you move to a fresh wallet without leaving a trail.**
+**Unlinked is a network-privacy-first BNB Chain wallet exposure auditor and guided migration assistant that routes outbound RPC and explorer traffic through the Nym Mixnet.**
+
+Live Demo: https://unlinked-bnb.vercel.app/
+GitHub Repository: https://github.com/GPOLNFT/unlinked
+
+---
 
 ## Problem & Solution
 
-Sharing a BNB Chain wallet address once exposes your net worth, transaction history, exchange deposit trails, and likely timezone to anyone with a block explorer. Even worse, users who try to use privacy tools often leak their identity anyway by withdrawing the exact same amount, acting within minutes, funding gas from their old wallet, or querying public RPC nodes from their home IP.
+Every time a BNB Chain wallet queries a public RPC node or block explorer, the node operator can log the user's home IP address alongside the queried wallet address, linking physical network identity to on-chain wealth and activity. Users who then try to migrate to a fresh wallet often leak their identity anyway through 1:1 amount correlation, rapid timing, or direct gas funding.
 
-Unlinked solves both halves of this problem in one guided flow:
-1. **Exposure Scanner:** Audits any BSC address over live BNB Chain RPC (plus optional free BscScan history) and calculates an Exposure Score (`0-100`), linked wallet cluster graph, exchange trail risk, and timezone fingerprint.
-2. **Clean & Unlink Wizard + Anti-Leak Guard:** Guides users to a fresh wallet using uneven split chunks, randomized delays, and zero direct gas funding.
-3. **Nym Mixnet & Live Routing Report:** Routes outbound BNB Chain RPC traffic through `@nymproject/mix-fetch` with a fail-closed Bypass Guard, Echo IP comparison, 3-flow latency benchmark, and 1-click Markdown/JSON Routing Report export.
-4. **ZK Sybil Reputation Proof (Bonus):** Uses `@semaphore-protocol/core` so clean users moving to a fresh wallet can prove they are real, unique humans without revealing their old address or losing airdrop eligibility.
+Unlinked solves this in a unified 4-step workflow:
+1. **Exposure Scanner (`01`):** Queries BNB Chain RPC (`eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, BEP-20 `balanceOf`) over Nym Mixnet and computes an Exposure Score (`0-100`), linked wallet graph, and optional CEX/timezone heuristics.
+2. **Clean & Unlink (`02`):** Guides migration with an **Anti-Leak Guard** (blocking direct gas funding, single-chunk 1:1 amounts, and sub-15-minute timing), generates a cryptographic **AnomaPay Shielded Keyring & PayAddress Preview** (`@anomaorg/anoma-app-sdk`), and supports real BSC Testnet broadcasts via EIP-1193 (`MetaMask`/`Rabby`).
+3. **Nym Routing & Bypass Guard (`03`):** Routes RPC and API calls through `@nymproject/mix-fetch` with a fail-closed **Strict Bypass Guard**, runs same-service Echo IP comparisons (`api.ipify.org`), benchmarks 3 real BNB Chain RPC flows, and exports a Markdown/JSON Routing Report.
+4. **Sybil Reputation Prototype (`04`):** Demonstrates single-use human identity commitments using `@semaphore-protocol/core` v4.
+
+---
+
+## Nym Mixnet Routing Report & Flow Coverage
+
+### Outbound Flow Coverage & Clearnet Exceptions
+
+| Outbound Flow | Route | Guard Behavior | Notes |
+|---|---|---|---|
+| `eth_getBalance` (BSC Mainnet/Testnet) | `mixnet` | Fail-closed when Strict Guard ON | Routed via `routedFetch` + `@nymproject/mix-fetch` |
+| `eth_getTransactionCount` | `mixnet` | Fail-closed when Strict Guard ON | Routed via `routedFetch` + `@nymproject/mix-fetch` |
+| `eth_getCode` & BEP-20 `eth_call` | `mixnet` | Fail-closed when Strict Guard ON | Routed via `routedFetch` + `@nymproject/mix-fetch` |
+| Optional BscScan v2 `txlist` | `mixnet` | Fail-closed when Strict Guard ON | Only triggered if user provides a free API key |
+| Echo IP Check (`api.ipify.org`) | `clearnet` + `mixnet` | Intentional baseline + mixnet leg | Compares observed source IP on the exact same echo service |
+| Browser Wallet Tx Broadcast (`window.ethereum`) | `clearnet` (Exception) | Documented clearnet exception | EIP-1193 wallets (MetaMask/Rabby) sign and broadcast via the user's configured wallet RPC |
+| Static Next.js Page Assets | `clearnet` (Exception) | Standard HTTPS | Static JS/CSS bundle delivery from Vercel CDN |
+
+### Observed Echo IP & 3-Flow Benchmark (Live Verification on Vercel)
+
+- **Same-Service Echo IP Comparison (`api.ipify.org`):**
+  - Clearnet Observed IP: `81.215.239.91` (`885 ms`)
+  - Nym Mixnet Exit IP: `91.226.227.193` (`3628 ms`)
+- **3-Flow BNB Chain RPC Latency Comparison:**
+
+| Flow | RPC Method | Clearnet (ms) | Mixnet (ms) |
+|---|---|---:|---:|
+| Latest Block Height | `eth_blockNumber` | 360 | 4860 |
+| Wallet BNB Balance | `eth_getBalance` | 98 | 372 |
+| Wallet Nonce / Tx Count | `eth_getTransactionCount` | 94 | 700 |
+
+*(Note: Users can re-run live Echo IP, 3-Flow Benchmark, and real fail-closed Bypass Guard tests directly inside the `03 Nym Routing` tab and download a timestamped `.md` or `.json` report.)*
+
+---
 
 ## Tech Stack
 
-- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
-- **BNB Chain:** `viem` + BSC Mainnet & BSC Testnet JSON-RPC (`bsc-dataseed.binance.org` and `data-seed-prebsc-1-s1.binance.org:8545`)
-- **Network Privacy:** `@nymproject/mix-fetch` (Nym Mixnet + Bypass Guard + Routing Report)
-- **Shielded Migration:** `@anomaorg/anoma-app-sdk` (AnomaPay Shielded Keyring & PayAddress)
-- **Sybil Resistance:** `@semaphore-protocol/core` (Semaphore v4 Identity & Merkle Group)
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4
+- **BNB Chain:** `viem` + BSC Mainnet (`56`) & BSC Testnet (`97`) JSON-RPC + EIP-1193 Wallet Adapter
+- **Network Privacy:** `@nymproject/mix-fetch` (Nym Mixnet Sphinx tunnel + fail-closed Bypass Guard)
+- **Shielded Keyring Preview:** `@anomaorg/anoma-app-sdk` (UserKeyring & PayAddress derivation)
+- **Sybil Prototype:** `@semaphore-protocol/core` (Semaphore v4 Identity & Merkle Group)
 
-## Running Locally
+## Known Limitations & Prototype Scope
+
+- **Live RPC vs. Historical Indexing:** Out of the box (with zero API keys), live scanning reads on-chain balances, nonce, contract code, and top stablecoins (`USDT`, `USDC`, `FDUSD`). Full historical CEX/timezone clustering requires an optional free BscScan / Etherscan v2 API key in Settings.
+- **AnomaPay Module:** Generates a real cryptographic `UserKeyring` and `PayAddress` via `@anomaorg/anoma-app-sdk` as a migration preview; full shielded relayer settlement is outside the zero-cost client demo.
+- **Sybil Proof Module:** Uses `@semaphore-protocol/core` v4 to build real identity commitments and Merkle group roots with local nullifier tracking as a prototype; an on-chain Groth16 verifier contract is not deployed in this version.
+
+## Running Locally & Testing
 
 ```bash
 npm install
+npm test
+npm run build
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser. No paid API keys or mainnet funds are required.
+Open `http://localhost:3000`. No paid API keys or mainnet funds are required.
+
+## License
+
+MIT License (see [LICENSE](./LICENSE)).

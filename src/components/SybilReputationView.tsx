@@ -22,9 +22,10 @@ interface SybilReputationViewProps {
 
 export function SybilReputationView({ report }: SybilReputationViewProps) {
   const [freshWallet, setFreshWallet] = useState(
-    "0x9F0271B44A90E112c38D8a1044E20911F8843C11"
+    "0x9f0271B44a90E112c38d8a1044e20911f8843C11"
   );
   const [usedNullifiers, setUsedNullifiers] = useState<string[]>([]);
+  const [sessionCommitment, setSessionCommitment] = useState<string | null>(null);
   const [claimState, setClaimState] = useState<ReputationClaimState | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -39,8 +40,17 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
       return;
     }
 
-    const oldSeed = report?.address ?? "0x8894E0a0c962CB723c1976a4421c95949bE2D4E3";
-    const { commitment } = createCleanReputationIdentity(`unlinked:${oldSeed}`);
+    const oldSeed = report?.address ?? "0x742d35Cc6634C0532925a3b844Bc454e4438f44e";
+    let commitment = sessionCommitment;
+    if (!commitment) {
+      const randomBytes = new Uint8Array(32);
+      crypto.getRandomValues(randomBytes);
+      const randomSecret = Array.from(randomBytes)
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+      commitment = createCleanReputationIdentity(randomSecret).commitment;
+      setSessionCommitment(commitment);
+    }
     const group = buildCleanUsersGroup(commitment);
     const nullifierHash = await deriveNullifierHash(commitment, "bnb-clean-human-v1");
 
@@ -124,6 +134,7 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
                 type="button"
                 onClick={() => {
                   setUsedNullifiers([]);
+                  setSessionCommitment(null);
                   setClaimState(null);
                   setErrorMsg(null);
                 }}
@@ -144,7 +155,7 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
 
         <div className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
           <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
-            Zero-Knowledge Verification Receipt
+            Semaphore v4 Identity &amp; Group Prototype (Local Nullifier Registry)
           </h2>
 
           {claimState ? (
