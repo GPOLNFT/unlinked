@@ -1,0 +1,88 @@
+export type NetworkId = "bsc-mainnet" | "bsc-testnet";
+
+export type DataSourceMode = "live-rpc" | "bscscan-live" | "demo-sample";
+
+export type RiskLevel = "Critical" | "High" | "Moderate" | "Low";
+
+export interface TokenHolding {
+  symbol: string;
+  name: string;
+  balance: string;
+  usdValue: number;
+  contractAddress: string;
+}
+
+export interface LinkedWalletNode {
+  id: string;
+  address: string;
+  label: string;
+  role: "target" | "cex" | "funder" | "cluster" | "fresh";
+  txCount: number;
+  direction: "inbound" | "outbound" | "bidirectional" | "self";
+  riskNote: string;
+}
+
+export interface ExposureFactor {
+  id: string;
+  title: string;
+  severity: "critical" | "high" | "medium" | "low";
+  points: number;
+  summary: string;
+}
+
+export interface ExposureReport {
+  address: string;
+  network: NetworkId;
+  dataMode: DataSourceMode;
+  scannedViaMixnet: boolean;
+  timestamp: string;
+  exposureScore: number; // 0 (private) to 100 (fully exposed)
+  riskLevel: RiskLevel;
+  bnbBalance: string;
+  estimatedUsd: number;
+  txCount: number;
+  isContract: boolean;
+  tokenHoldings: TokenHolding[];
+  cexLinks: string[];
+  timezoneInference: {
+    likelyRegion: string;
+    utcOffset: string;
+    sleepWindowUtc: string;
+    confidence: "High" | "Medium" | "Low";
+  };
+  sybilAssessment: {
+    status: "Clean User" | "Sybil Risk" | "New / Unproven";
+    clusterSize: number;
+    note: string;
+  };
+  linkedWallets: LinkedWalletNode[];
+  factors: ExposureFactor[];
+}
+
+export interface RoutingFlowEntry {
+  id: string;
+  timestamp: string;
+  flowName: string;
+  endpoint: string;
+  route: "mixnet" | "clearnet";
+  latencyMs: number;
+  status: "ok" | "blocked-bypass" | "fallback" | "error";
+  note: string;
+}
+
+export interface LatencyBenchmarkRow {
+  flowName: string;
+  method: string;
+  clearnetMs: number | null;
+  mixnetMs: number | null;
+  status: string;
+}
+
+export interface AntiLeakEvaluation {
+  safe: boolean;
+  scorePenalty: number;
+  warnings: string[];
+  recommendations: string[];
+  suggestedChunks: string[];
+  suggestedDelaysMinutes: number[];
+}

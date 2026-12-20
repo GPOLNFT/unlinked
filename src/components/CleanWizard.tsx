@@ -1,0 +1,438 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  AlertOctagon,
+  ArrowRight,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Lock,
+  Send,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { evaluateMigrationPlan } from "@/lib/anti-leak";
+import {
+  createAnomaShieldedBundle,
+  type AnomaShieldedBundle,
+} from "@/lib/anomapay";
+import { sendBscTestnetTx } from "@/lib/wallet";
+import type { ExposureReport } from "@/lib/types";
+
+interface CleanWizardProps {
+  report: ExposureReport | null;
+  mixnetEnabled: boolean;
+  connectedAddress: string | null;
+  onConnectWallet: () => Promise<string | null>;
+  onEnableMixnet: () => Promise<void>;
+  onCompareFreshScore: () => void;
+  onProceedToSybilProof: () => void;
+}
+
+export function CleanWizard({
+  report,
+  mixnetEnabled,
+  connectedAddress,
+  onConnectWallet,
+  onEnableMixnet,
+  onCompareFreshScore,
+  onProceedToSybilProof,
+}: CleanWizardProps) {
+  const [freshAddress, setFreshAddress] = useState(
+    "0x9F0271B44A90E112c38D8a1044E20911F8843C11"
+  );
+  const [amountBnb, setAmountBnb] = useState("0.01");
+  const [splitCount, setSplitCount] = useState(3);
+  const [minDelayMinutes, setMinDelayMinutes] = useState(30);
+  const [fundGasFromOldWallet, setFundGasFromOldWallet] = useState(false);
+  const [anomaBundle, setAnomaBundle] = useState<AnomaShieldedBundle | null>(null);
+  const [anomaLoading, setAnomaLoading] = useState(false);
+  const [anomaError, setAnomaError] = useState<string | null>(null);
+  const [txSending, setTxSending] = useState(false);
+  const [liveTx, setLiveTx] = useState<{
+    txHash: string;
+    explorerUrl: string;
+    chunkAmount: string;
+  } | null>(null);
+  const [txError, setTxError] = useState<string | null>(null);
+
+  const evaluation = useMemo(
+    () =>
+      evaluateMigrationPlan({
+        totalAmountBnb: Number.parseFloat(amountBnb) || 0,
+        splitCount,
+        minDelayMinutes,
+        fundGasFromOldWallet,
+        useMixnetForBroadcast: mixnetEnabled,
+      }),
+    [amountBnb, splitCount, minDelayMinutes, fundGasFromOldWallet, mixnetEnabled]
+  );
+
+  const beforeScore = report?.exposureScore ?? 87;
+  const projectedAfterScore = evaluation.safe
+    ? 12
+    : Math.min(95, 12 + evaluation.scorePenalty);
+
+  return (
+    <div className="animate-fade-up space-y-8">
+      <section className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-[#111214] sm:p-9">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
+          AnomaPay Guided Privacy Migration
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
+          Move to a fresh wallet without linking your old identity.
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          Most privacy leaks happen during withdrawal. The Anti-Leak Guard checks your plan before execution and blocks amount, timing, and gas-funding mistakes.
+        </p>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214] lg:col-span-2">
+          <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
+            Step 1: Configure Migration &amp; Anti-Leak Guard
+          </h2>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                Fresh Destination Wallet
+              </label>
+              <input
+                type="text"
+                value={freshAddress}
+                onChange={(e) => setFreshAddress(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                Amount to Shield &amp; Move (BNB)
+              </label>
+              <input
+                type="number"
+                step="0.05"
+                min="0.05"
+                value={amountBnb}
+                onChange={(e) => setAmountBnb(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                Exit Split Chunks (Breaks 1:1 Amount Match)
+              </label>
+              <select
+                value={splitCount}
+                onChange={(e) => setSplitCount(Number(e.target.value))}
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-900 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+              >
+                <option value={1}>1 Chunk (Unsafe: Exact Match)</option>
+                <option value={2}>2 Uneven Chunks</option>
+                <option value={3}>3 Uneven Chunks (Recommended)</option>
+                <option value={4}>4 Uneven Chunks</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                Minimum Withdrawal Delay (Minutes)
+              </label>
+              <select
+                value={minDelayMinutes}
+                onChange={(e) => setMinDelayMinutes(Number(e.target.value))}
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-900 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+              >
+                <option value={5}>5 min (Unsafe: Timing Leak)</option>
+                <option value={15}>15 min</option>
+                <option value={30}>30 min (Recommended)</option>
+                <option value={60}>60 min</option>
+              </select>
+            </div>
+          </div>
+
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 transition-colors hover:border-zinc-300 dark:border-white/[0.06] dark:bg-white/[0.02] dark:hover:border-white/[0.12]">
+            <input
+              type="checkbox"
+              checked={fundGasFromOldWallet}
+              onChange={(e) => setFundGasFromOldWallet(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-amber-500 focus:ring-amber-500 dark:border-zinc-600 dark:bg-zinc-900"
+            />
+            <div>
+              <span className="text-xs font-semibold text-zinc-950 dark:text-white">
+                Send 0.01 BNB gas directly from old wallet to fresh wallet
+              </span>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                Toggle this ON to test how the Anti-Leak Guard catches direct gas-sponsoring mistakes.
+              </p>
+            </div>
+          </label>
+
+          {evaluation.warnings.length > 0 ? (
+            <div className="space-y-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-rose-700 dark:text-rose-300">
+                <AlertOctagon className="h-4 w-4" />
+                Anti-Leak Guard Blocked Unsafe Plan ({evaluation.warnings.length} Risks)
+              </div>
+              <ul className="space-y-1.5 text-xs text-rose-700 dark:text-rose-200">
+                {evaluation.warnings.map((w) => (
+                  <li key={w}>- {w}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={async () => {
+                  setSplitCount(3);
+                  setMinDelayMinutes(30);
+                  setFundGasFromOldWallet(false);
+                  if (!mixnetEnabled) {
+                    await onEnableMixnet();
+                  }
+                }}
+                className="mt-2 rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white transition-all hover:bg-rose-500 active:scale-[0.98] dark:bg-rose-500 dark:text-zinc-950 dark:hover:bg-rose-400"
+              >
+                Auto-Fix All Leaks
+              </button>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+                <ShieldCheck className="h-4 w-4" />
+                Anti-Leak Guard Passed: Zero Direct Correlation Risks
+              </div>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+                {evaluation.suggestedChunks.map((chunk, idx) => (
+                  <div
+                    key={`${chunk}-${idx}`}
+                    className="rounded-xl border border-emerald-500/25 bg-white p-3 text-xs dark:bg-[#08090A]"
+                  >
+                    <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+                      Exit #{idx + 1}
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-semibold text-zinc-950 dark:text-white">
+                      {chunk} BNB
+                    </p>
+                    <p className="mt-0.5 text-zinc-500 dark:text-zinc-400">
+                      Delay: +{evaluation.suggestedDelaysMinutes[idx]} min
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              disabled={!evaluation.safe || anomaLoading}
+              onClick={async () => {
+                setAnomaError(null);
+                setAnomaLoading(true);
+                try {
+                  const bundle = await createAnomaShieldedBundle({
+                    destinationAddress: freshAddress,
+                    chunks: evaluation.suggestedChunks,
+                    delaysMinutes: evaluation.suggestedDelaysMinutes,
+                  });
+                  setAnomaBundle(bundle);
+                } catch (err) {
+                  setAnomaError(
+                    err instanceof Error
+                      ? err.message
+                      : "Failed to initialize AnomaPay SDK keyring."
+                  );
+                } finally {
+                  setAnomaLoading(false);
+                }
+              }}
+              className="flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+            >
+              {anomaLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Lock className="h-4 w-4" />
+              )}
+              Generate AnomaPay Shielded Exit
+            </button>
+
+            <button
+              type="button"
+              disabled={!evaluation.safe || txSending}
+              onClick={async () => {
+                setTxError(null);
+                setLiveTx(null);
+                setTxSending(true);
+                try {
+                  const from = connectedAddress ?? (await onConnectWallet());
+                  if (!from) {
+                    throw new Error(
+                      "No browser wallet detected. Install MetaMask or Rabby to broadcast a live BSC Testnet transaction."
+                    );
+                  }
+                  const firstChunk = evaluation.suggestedChunks[0] ?? "0.004";
+                  const res = await sendBscTestnetTx({
+                    from,
+                    to: freshAddress,
+                    amountBnb: firstChunk,
+                  });
+                  setLiveTx({
+                    ...res,
+                    chunkAmount: firstChunk,
+                  });
+                } catch (err) {
+                  setTxError(
+                    err instanceof Error
+                      ? err.message
+                      : "Failed to broadcast BSC Testnet transaction."
+                  );
+                } finally {
+                  setTxSending(false);
+                }
+              }}
+              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-emerald-500 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+            >
+              {txSending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              Send Live BSC Testnet Tx (Exit #1)
+            </button>
+
+            <button
+              type="button"
+              onClick={onCompareFreshScore}
+              className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+            >
+              Re-Scan Fresh Wallet (87 to 12)
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {txError && (
+            <div className="animate-fade-up rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
+              <p className="font-semibold">Live Testnet Broadcast Notice</p>
+              <p className="mt-1">{txError}</p>
+            </div>
+          )}
+
+          {liveTx && (
+            <div className="animate-fade-up rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-900 dark:text-emerald-100">
+              <div className="flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-300">
+                <CheckCircle2 className="h-4 w-4" />
+                Live BSC Testnet Transaction Broadcasted ({liveTx.chunkAmount} tBNB)
+              </div>
+              <p className="mt-1 font-mono text-[11px] break-all text-zinc-700 dark:text-zinc-300">
+                Tx Hash: {liveTx.txHash}
+              </p>
+              <a
+                href={liveTx.explorerUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 inline-flex items-center gap-1 font-semibold text-emerald-700 underline dark:text-emerald-300"
+              >
+                Verify on BscScan Testnet
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          )}
+
+          {anomaError && (
+            <div className="animate-fade-up rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">
+              <p className="font-semibold">AnomaPay SDK Notice</p>
+              <p className="mt-1">{anomaError}</p>
+            </div>
+          )}
+
+          {anomaBundle && (
+            <div className="animate-fade-up rounded-xl border border-sky-500/30 bg-sky-500/10 p-4 text-xs text-sky-900 dark:text-sky-100">
+              <div className="flex items-center gap-2 font-semibold text-sky-700 dark:text-sky-300">
+                <CheckCircle2 className="h-4 w-4" />
+                AnomaPay Shielded Keyring &amp; PayAddress Generated (@anomaorg/anoma-app-sdk)
+              </div>
+              <div className="mt-2.5 space-y-1.5 rounded-lg border border-sky-500/20 bg-white/70 p-3 font-mono text-[11px] dark:bg-[#08090A]/80">
+                <div className="break-all">
+                  <span className="text-zinc-500">Shielded PayAddress: </span>
+                  <span className="text-zinc-950 dark:text-white">
+                    {anomaBundle.payAddress}
+                  </span>
+                </div>
+                <div className="break-all">
+                  <span className="text-zinc-500">Encryption PubKey: </span>
+                  <span className="text-sky-700 dark:text-sky-300">
+                    {anomaBundle.encryptionPublicKey}
+                  </span>
+                </div>
+                <div className="break-all">
+                  <span className="text-zinc-500">Nullifier Commitment: </span>
+                  <span className="text-emerald-700 dark:text-emerald-300">
+                    {anomaBundle.nullifierCommitment}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col justify-between rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
+              Before vs. After Exposure
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              Projected privacy gain once funds move through the guided plan.
+            </p>
+
+            <div className="mt-5 space-y-4">
+              <div className="rounded-xl border border-rose-500/25 bg-rose-500/[0.07] p-4">
+                <p className="text-xs font-medium text-rose-700 dark:text-rose-300">
+                  Old Wallet Exposure
+                </p>
+                <p className="mt-1 font-mono text-3xl font-semibold text-zinc-950 tabular-nums dark:text-white">
+                  {beforeScore} / 100
+                </p>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                  Linked to CEX, history, and timezone.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] p-4">
+                <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                  Fresh Wallet Projected Score
+                </p>
+                <p className="mt-1 font-mono text-3xl font-semibold text-zinc-950 tabular-nums dark:text-white">
+                  {projectedAfterScore} / 100
+                </p>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                  {evaluation.safe
+                    ? "Zero direct links, split amounts, staggered timing."
+                    : "Fix Anti-Leak Guard warnings to reach 12 / 100."}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <Sparkles className="h-4 w-4" />
+              Avoid Looking Like a Bot
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+              Your fresh wallet has zero history. Mint a single-use ZK Clean Reputation Proof so airdrops know you are a real user.
+            </p>
+            <button
+              type="button"
+              onClick={onProceedToSybilProof}
+              className="mt-3 w-full rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 transition-all hover:bg-amber-400 active:scale-[0.98]"
+            >
+              Mint Sybil Proof for Fresh Wallet
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

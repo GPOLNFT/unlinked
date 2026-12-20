@@ -9,9 +9,14 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anomaorg/anoma-app-sdk": "^2.0.1",
+    "@nymproject/mix-fetch": "^3.1.2",
+    "@semaphore-protocol/core": "^4.14.5",
+    "lucide-react": "^1.94.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "viem": "^2.58.14"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

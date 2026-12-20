@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Unlinked
 
-## Getting Started
+**Unlinked shows what any stranger can learn from your BNB Chain wallet in 30 seconds, then helps you move to a fresh wallet without leaving a trail.**
 
-First, run the development server:
+## Problem & Solution
+
+Sharing a BNB Chain wallet address once exposes your net worth, transaction history, exchange deposit trails, and likely timezone to anyone with a block explorer. Even worse, users who try to use privacy tools often leak their identity anyway by withdrawing the exact same amount, acting within minutes, funding gas from their old wallet, or querying public RPC nodes from their home IP.
+
+Unlinked solves both halves of this problem in one guided flow:
+1. **Exposure Scanner:** Audits any BSC address over live BNB Chain RPC (plus optional free BscScan history) and calculates an Exposure Score (`0-100`), linked wallet cluster graph, exchange trail risk, and timezone fingerprint.
+2. **Clean & Unlink Wizard + Anti-Leak Guard:** Guides users to a fresh wallet using uneven split chunks, randomized delays, and zero direct gas funding.
+3. **Nym Mixnet & Live Routing Report:** Routes outbound BNB Chain RPC traffic through `@nymproject/mix-fetch` with a fail-closed Bypass Guard, Echo IP comparison, 3-flow latency benchmark, and 1-click Markdown/JSON Routing Report export.
+4. **ZK Sybil Reputation Proof (Bonus):** Uses `@semaphore-protocol/core` so clean users moving to a fresh wallet can prove they are real, unique humans without revealing their old address or losing airdrop eligibility.
+
+## Tech Stack
+
+- **Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
+- **BNB Chain:** `viem` + BSC Mainnet & BSC Testnet JSON-RPC (`bsc-dataseed.binance.org` and `data-seed-prebsc-1-s1.binance.org:8545`)
+- **Network Privacy:** `@nymproject/mix-fetch` (Nym Mixnet + Bypass Guard + Routing Report)
+- **Shielded Migration:** `@anomaorg/anoma-app-sdk` (AnomaPay Shielded Keyring & PayAddress)
+- **Sybil Resistance:** `@semaphore-protocol/core` (Semaphore v4 Identity & Merkle Group)
+
+## Running Locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open `http://localhost:3000` in your browser. No paid API keys or mainnet funds are required.

@@ -1,69 +1,261 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
+import { CleanWizard } from "@/components/CleanWizard";
+import { ExposureScanner } from "@/components/ExposureScanner";
+import { HowToUseModal } from "@/components/HowToUseModal";
+import { Navbar, type ActiveTab } from "@/components/Navbar";
+import { NymRoutingView } from "@/components/NymRoutingView";
+import { SybilReputationView } from "@/components/SybilReputationView";
+import { DEMO_WALLETS } from "@/lib/demo-wallets";
+import { connectNymMixnet, disconnectNymMixnet } from "@/lib/nym-router";
+import { scanBscWallet } from "@/lib/scanner";
+import { connectInjectedWallet } from "@/lib/wallet";
+import type { ExposureReport, NetworkId, RoutingFlowEntry } from "@/lib/types";
+
+export default function HomePage() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>("scanner");
+  const [network, setNetwork] = useState<NetworkId>("bsc-mainnet");
+  const [report, setReport] = useState<ExposureReport | null>(DEMO_WALLETS.whale);
+  const [loading, setLoading] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [connectedAddress, setConnectedAddress] = useState<string | null>(null);
+
+  const [mixnetEnabled, setMixnetEnabled] = useState(false);
+  const [mixnetStatus, setMixnetStatus] = useState<
+    "disconnected" | "connecting" | "connected" | "error"
+  >("disconnected");
+  const [mixnetError, setMixnetError] = useState<string | null>(null);
+  const [strictBypassGuard, setStrictBypassGuard] = useState(true);
+
+  const [routingEntries, setRoutingEntries] = useState<RoutingFlowEntry[]>([]);
+  const [howToUseOpen, setHowToUseOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [bscscanApiKey, setBscscanApiKey] = useState("");
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem("unlinked-theme");
+    const initial = saved === "light" ? "light" : "dark";
+    setTheme(initial);
+    document.documentElement.classList.toggle("dark", initial === "dark");
+  }, []);
+
+  const handleToggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    window.localStorage.setItem("unlinked-theme", next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+  };
+
+  const addLog = (entry: RoutingFlowEntry) => {
+    setRoutingEntries((prev) => [entry, ...prev].slice(0, 100));
+  };
+
+  const handleToggleMixnet = async () => {
+    if (mixnetEnabled) {
+      await disconnectNymMixnet();
+      setMixnetEnabled(false);
+      setMixnetStatus("disconnected");
+      setMixnetError(null);
+      return;
+    }
+
+    setMixnetEnabled(true);
+    setMixnetStatus("connecting");
+    setMixnetError(null);
+    const res = await connectNymMixnet();
+    if (res.ok) {
+      setMixnetStatus("connected");
+    } else {
+      setMixnetStatus("error");
+      setMixnetError(res.error ?? "Failed to connect to Nym mixnet gateway");
+    }
+  };
+
+  const handleConnectWallet = async (): Promise<string | null> => {
+    setScanError(null);
+    try {
+      const addr = await connectInjectedWallet();
+      setConnectedAddress(addr);
+      return addr;
+    } catch (err) {
+      setScanError(
+        err instanceof Error ? err.message : "Could not connect browser wallet."
+      );
+      return null;
+    }
+  };
+
+  const handleScanAddress = async (address: string) => {
+    setLoading(true);
+    setScanError(null);
+    try {
+      const result = await scanBscWallet({
+        address,
+        network,
+        preferMixnet: mixnetEnabled,
+        strictBypassGuard: mixnetEnabled ? strictBypassGuard : false,
+        bscscanApiKey,
+        onLog: addLog,
+      });
+      setReport(result);
+    } catch (err) {
+      setScanError(
+        err instanceof Error ? err.message : "Failed to scan address on BNB Chain."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLoadDemo = (key: "whale" | "farmer" | "fresh") => {
+    setScanError(null);
+    setReport({
+      ...DEMO_WALLETS[key],
+      timestamp: new Date().toISOString(),
+    });
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <div className="min-h-screen bg-[#FBFBFC] text-zinc-950 transition-colors duration-300 dark:bg-[#08090A] dark:text-zinc-100">
+      <Navbar
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        network={network}
+        onNetworkChange={setNetwork}
+        mixnetEnabled={mixnetEnabled}
+        mixnetStatus={mixnetStatus}
+        onToggleMixnet={handleToggleMixnet}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onOpenHowToUse={() => setHowToUseOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+
+      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+        {activeTab === "scanner" && (
+          <ExposureScanner
+            report={report}
+            loading={loading}
+            error={scanError}
+            connectedAddress={connectedAddress}
+            onConnectWallet={handleConnectWallet}
+            onScanAddress={handleScanAddress}
+            onLoadDemo={handleLoadDemo}
+            onProceedToClean={() => setActiveTab("clean")}
+          />
+        )}
+
+        {activeTab === "clean" && (
+          <CleanWizard
+            report={report}
+            mixnetEnabled={mixnetEnabled}
+            connectedAddress={connectedAddress}
+            onConnectWallet={handleConnectWallet}
+            onEnableMixnet={async () => {
+              if (!mixnetEnabled) {
+                await handleToggleMixnet();
+              }
+            }}
+            onCompareFreshScore={() => {
+              handleLoadDemo("fresh");
+              setActiveTab("scanner");
+            }}
+            onProceedToSybilProof={() => setActiveTab("reputation")}
+          />
+        )}
+
+        {activeTab === "nym" && (
+          <NymRoutingView
+            mixnetEnabled={mixnetEnabled}
+            mixnetStatus={mixnetStatus}
+            mixnetError={mixnetError}
+            strictBypassGuard={strictBypassGuard}
+            onToggleMixnet={handleToggleMixnet}
+            onToggleStrictGuard={() => setStrictBypassGuard((v) => !v)}
+            entries={routingEntries}
+            onAddLog={addLog}
+          />
+        )}
+
+        {activeTab === "reputation" && <SybilReputationView report={report} />}
       </main>
+
+      <footer className="border-t border-zinc-200/70 py-6 text-center text-xs text-zinc-500 dark:border-white/[0.06] dark:text-zinc-500">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 sm:flex-row sm:px-8">
+          <span>Unlinked - BNB Chain Privacy &amp; Exposure Audit</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-zinc-200 px-2.5 py-0.5 text-[11px] dark:border-white/[0.08]">
+              Nym Mixnet
+            </span>
+            <span className="rounded-full border border-zinc-200 px-2.5 py-0.5 text-[11px] dark:border-white/[0.08]">
+              AnomaPay
+            </span>
+            <span className="rounded-full border border-zinc-200 px-2.5 py-0.5 text-[11px] dark:border-white/[0.08]">
+              Semaphore v4 ZK
+            </span>
+          </div>
+        </div>
+      </footer>
+
+      <HowToUseModal
+        open={howToUseOpen}
+        onClose={() => setHowToUseOpen(false)}
+      />
+
+      {settingsOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Scanner Settings"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md dark:bg-black/75"
+        >
+          <div className="animate-modal-in w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-7 shadow-2xl dark:border-white/[0.08] dark:bg-[#111214]">
+            <div className="flex items-center justify-between border-b border-zinc-200/80 pb-3.5 dark:border-white/[0.07]">
+              <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
+                Scanner Settings
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                aria-label="Close Settings"
+                className="rounded-lg border border-zinc-200 bg-zinc-50 p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                  Optional BscScan / Etherscan v2 Free API Key
+                </label>
+                <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                  Not required. The app works out of the box with free BNB Chain RPCs and Sample mode. Adding a free key unlocks live historical transaction clustering and UTC sleep-hour detection.
+                </p>
+                <input
+                  type="password"
+                  value={bscscanApiKey}
+                  onChange={(e) => setBscscanApiKey(e.target.value)}
+                  placeholder="Optional free API key..."
+                  className="mt-2.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:placeholder:text-zinc-600 dark:focus:border-white/25"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(false)}
+                className="w-full rounded-xl bg-zinc-950 py-2.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.985] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              >
+                Save &amp; Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
