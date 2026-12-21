@@ -431,16 +431,16 @@ export function NymRoutingView({
 
   return (
     <div className="animate-fade-up space-y-8">
-      <section className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-[#111214] sm:p-9">
+      <section className="rounded-3xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-[#111214] sm:p-10">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-600 dark:text-sky-400">
               Nym Mixnet Network Privacy &amp; Verification
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
+            <h1 className="mt-2.5 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-3xl">
               Verify that your BNB Chain RPC traffic is actually protected.
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
               Public RPC providers log your home IP alongside every wallet address you query. Inspect the live network pipeline, verify source IPs on the same echo service, and export your Privacy Audit Certificate.
             </p>
           </div>

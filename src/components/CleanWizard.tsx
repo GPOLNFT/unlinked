@@ -89,21 +89,21 @@ export function CleanWizard({
 
   return (
     <div className="animate-fade-up space-y-8">
-      <section className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-[#111214] sm:p-9">
+      <section className="rounded-3xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-[#111214] sm:p-10">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
           AnomaPay Guided Privacy Migration
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
+        <h1 className="mt-2.5 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-3xl">
           Reduce measurable on-chain linkability when migrating to a fresh wallet.
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
           Most privacy leaks happen during withdrawal. The Anti-Leak Guard checks your plan before execution to reduce amount, timing, and direct gas-funding correlation risks.
         </p>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214] lg:col-span-2">
-          <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
+          <h2 className="text-lg font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
             Step 1: Source &amp; Fresh Destination Wallet
           </h2>
 
