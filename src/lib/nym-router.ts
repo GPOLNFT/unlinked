@@ -172,6 +172,8 @@ export async function routedFetch(
         return { response: res, route: "mixnet", latencyMs };
       } catch (err) {
         const msg = err instanceof Error ? err.message : "Mixnet request failed";
+        mixnetStatus = "error";
+        lastMixnetError = msg;
         if (options.strictBypassGuard) {
           options.onLog?.({
             id: crypto.randomUUID(),
@@ -252,6 +254,17 @@ async function computeCertificateHash(
     .join("")}`;
 }
 
+export function isCertificateComplete(
+  echo: EchoComparison | null,
+  benchmarks: LatencyBenchmarkRow[]
+): boolean {
+  return Boolean(
+    echo?.verified &&
+      benchmarks.length >= 3 &&
+      benchmarks.every((b) => b.mixnetMs !== null)
+  );
+}
+
 export async function buildPrivacyAuditCertificate(params: {
   entries: RoutingFlowEntry[];
   echo: EchoComparison | null;
@@ -265,7 +278,7 @@ export async function buildPrivacyAuditCertificate(params: {
   const title = "Unlinked - Self-Issued Privacy Audit Certificate";
   const clearnetException =
     "Browser wallet tx broadcast (window.ethereum EIP-1193) uses the user's MetaMask/Rabby RPC provider outside routedFetch. Static Next.js assets load over standard HTTPS.";
-  const isComplete = Boolean(echo?.verified && benchmarks.length > 0);
+  const isComplete = isCertificateComplete(echo, benchmarks);
 
   const unsignedPayload: Omit<PrivacyAuditCertificate, "contentHash"> = {
     certificateId,

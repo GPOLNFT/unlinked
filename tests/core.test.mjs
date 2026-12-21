@@ -5,6 +5,7 @@ import { evaluateMigrationPlan } from "../src/lib/anti-leak.ts";
 import {
   buildPrivacyAuditCertificate,
   canonicalStringify,
+  isCertificateComplete,
   routedFetch,
   verifyPrivacyAuditCertificate,
 } from "../src/lib/nym-router.ts";
@@ -84,6 +85,32 @@ test("canonical Privacy Audit Certificate SHA-256 detects tampering in ledger en
     '{"a":{"c":3,"d":2},"b":1}'
   );
 
+  assert.equal(isCertificateComplete(null, []), false);
+  assert.equal(
+    isCertificateComplete(
+      {
+        serviceName: "api.ipify.org (Same-Service Echo)",
+        verified: true,
+        clearnetIp: "203.0.113.1",
+        mixnetIp: "198.51.100.2",
+        clearnetLatencyMs: 120,
+        mixnetLatencyMs: 1800,
+        checkedAt: "2026-12-21T00:00:00.000Z",
+        mixnetNote: "Verified",
+      },
+      [
+        {
+          flowName: "Latest Block Height",
+          method: "eth_blockNumber",
+          clearnetMs: 90,
+          mixnetMs: null,
+          status: "Clearnet only",
+        },
+      ]
+    ),
+    false
+  );
+
   const { certificate } = await buildPrivacyAuditCertificate({
     entries: [
       {
@@ -113,6 +140,20 @@ test("canonical Privacy Audit Certificate SHA-256 detects tampering in ledger en
         method: "eth_blockNumber",
         clearnetMs: 90,
         mixnetMs: 410,
+        status: "Both Clearnet & Mixnet Measured",
+      },
+      {
+        flowName: "Wallet BNB Balance",
+        method: "eth_getBalance",
+        clearnetMs: 95,
+        mixnetMs: 390,
+        status: "Both Clearnet & Mixnet Measured",
+      },
+      {
+        flowName: "Wallet Nonce / Tx Count",
+        method: "eth_getTransactionCount",
+        clearnetMs: 92,
+        mixnetMs: 420,
         status: "Both Clearnet & Mixnet Measured",
       },
     ],

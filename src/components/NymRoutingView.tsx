@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Activity,
   Download,
+  FileCheck2,
   Globe,
   Loader2,
   ShieldAlert,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   buildPrivacyAuditCertificate,
+  isCertificateComplete,
   routedFetch,
   verifyPrivacyAuditCertificate,
   type EchoComparison,
@@ -26,6 +28,7 @@ interface NymRoutingViewProps {
   strictBypassGuard: boolean;
   onToggleMixnet: () => void;
   onToggleStrictGuard: () => void;
+  onSyncMixnetStatus: () => void;
   entries: RoutingFlowEntry[];
   onAddLog: (entry: RoutingFlowEntry) => void;
 }
@@ -51,6 +54,7 @@ export function NymRoutingView({
   strictBypassGuard,
   onToggleMixnet,
   onToggleStrictGuard,
+  onSyncMixnetStatus,
   entries,
   onAddLog,
 }: NymRoutingViewProps) {
@@ -63,8 +67,12 @@ export function NymRoutingView({
   const [bypassSteps, setBypassSteps] = useState<
     { step: string; passed: boolean; detail: string }[]
   >([]);
-  const [lastCertificate, setLastCertificate] =
-    useState<PrivacyAuditCertificate | null>(null);
+  const cachedCertRef = useRef<{
+    snapshotKey: string;
+    certificate: PrivacyAuditCertificate;
+    markdown: string;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [certVerification, setCertVerification] = useState<{
     valid: boolean;
     message: string;
@@ -147,6 +155,7 @@ export function NymRoutingView({
         checkedAt: new Date().toISOString(),
         mixnetNote,
       });
+      onSyncMixnetStatus();
     } finally {
       setEchoLoading(false);
     }
@@ -227,6 +236,7 @@ export function NymRoutingView({
     }
 
     setBenchmarks(rows);
+    onSyncMixnetStatus();
     setBenchLoading(false);
   };
 
@@ -320,15 +330,37 @@ export function NymRoutingView({
     setBypassSuiteLoading(false);
   };
 
-  const downloadReport = async (format: "md" | "json") => {
-    const { certificate, markdown } = await buildPrivacyAuditCertificate({
+  const getOrCreateSnapshotCertificate = async () => {
+    const snapshotKey = JSON.stringify({
+      entriesCount: entries.length,
+      latestId: entries[0]?.id ?? "",
+      echoAt: echoResult?.checkedAt ?? "",
+      benchCount: benchmarks.length,
+      benchMix: benchmarks.map((b) => b.mixnetMs),
+      strictBypassGuard,
+      mixnetStatus,
+    });
+
+    if (cachedCertRef.current?.snapshotKey === snapshotKey) {
+      return cachedCertRef.current;
+    }
+
+    const built = await buildPrivacyAuditCertificate({
       entries,
       echo: echoResult,
       benchmarks,
       strictBypassGuard,
       mixnetStatus,
     });
-    setLastCertificate(certificate);
+    cachedCertRef.current = {
+      snapshotKey,
+      ...built,
+    };
+    return cachedCertRef.current;
+  };
+
+  const downloadReport = async (format: "md" | "json") => {
+    const { certificate, markdown } = await getOrCreateSnapshotCertificate();
     setCertVerification(null);
     const content =
       format === "md" ? markdown : JSON.stringify(certificate, null, 2);
@@ -345,25 +377,44 @@ export function NymRoutingView({
   };
 
   const handleVerifyCertificate = async () => {
-    const target =
-      lastCertificate ??
-      (
-        await buildPrivacyAuditCertificate({
-          entries,
-          echo: echoResult,
-          benchmarks,
-          strictBypassGuard,
-          mixnetStatus,
-        })
-      ).certificate;
-    setLastCertificate(target);
-    const res = await verifyPrivacyAuditCertificate(target);
+    const { certificate } = await getOrCreateSnapshotCertificate();
+    const res = await verifyPrivacyAuditCertificate(certificate);
     setCertVerification({
       valid: res.valid,
       message: res.valid
-        ? `Canonical SHA-256 Verified (${res.expectedHash.slice(0, 18)}...) - Self-Issued, Tamper-Free`
+        ? `Canonical SHA-256 Verified (${res.expectedHash.slice(0, 18)}...) - Matches Last Snapshot`
         : "Integrity Mismatch: Certificate payload was modified!",
     });
+  };
+
+  const handleUploadVerify = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as PrivacyAuditCertificate;
+      if (!parsed.certificateId || !parsed.contentHash || !Array.isArray(parsed.entries)) {
+        setCertVerification({
+          valid: false,
+          message: "Invalid certificate JSON structure.",
+        });
+        return;
+      }
+      const res = await verifyPrivacyAuditCertificate(parsed);
+      setCertVerification({
+        valid: res.valid,
+        message: res.valid
+          ? `Uploaded File Verified (${file.name}): Canonical SHA-256 matches (${res.expectedHash.slice(0, 16)}...)`
+          : `Tamper Detected (${file.name}): Expected ${res.expectedHash.slice(0, 14)}..., got ${res.actualHash.slice(0, 14)}...`,
+      });
+    } catch {
+      setCertVerification({
+        valid: false,
+        message: "Could not parse uploaded JSON certificate.",
+      });
+    } finally {
+      e.target.value = "";
+    }
   };
 
   const hasVerifiedMixnetFlow = entries.some(
@@ -373,7 +424,7 @@ export function NymRoutingView({
   const pipelineBlocked =
     mixnetEnabled && mixnetStatus === "error" && strictBypassGuard;
   const pipelineActive = mixnetEnabled && mixnetStatus === "connected";
-  const certificateComplete = Boolean(echoResult && benchmarks.length > 0);
+  const certificateComplete = isCertificateComplete(echoResult, benchmarks);
 
   return (
     <div className="animate-fade-up space-y-8">
@@ -407,7 +458,7 @@ export function NymRoutingView({
                 className="flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
               >
                 <Download className="h-4 w-4" />
-                Export JSON
+                Export Certificate (.json)
               </button>
               <button
                 type="button"
@@ -415,8 +466,23 @@ export function NymRoutingView({
                 className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 transition-all hover:bg-emerald-500/20 active:scale-[0.985] dark:text-emerald-300"
               >
                 <ShieldCheck className="h-4 w-4" />
-                Verify SHA-256
+                Verify Last JSON
               </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs font-medium text-zinc-700 transition-all hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+              >
+                <FileCheck2 className="h-4 w-4" />
+                Verify Uploaded .json
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={handleUploadVerify}
+                className="hidden"
+              />
             </div>
             {certVerification && (
               <p
@@ -472,7 +538,7 @@ export function NymRoutingView({
                   : pipelineActive
                     ? hasVerifiedMixnetFlow
                       ? "Protected via Nym Sphinx Mixnet"
-                      : "Tunnel Ready (Run Echo/Scan to Verify)"
+                      : "Tunnel Handshake OK (Run Echo/Scan to Verify)"
                     : "Clearnet Baseline"}
             </span>
           </div>

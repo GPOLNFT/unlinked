@@ -9,7 +9,11 @@ import { Navbar, type ActiveTab } from "@/components/Navbar";
 import { NymRoutingView } from "@/components/NymRoutingView";
 import { SybilReputationView } from "@/components/SybilReputationView";
 import { DEMO_WALLETS } from "@/lib/demo-wallets";
-import { connectNymMixnet, disconnectNymMixnet } from "@/lib/nym-router";
+import {
+  connectNymMixnet,
+  disconnectNymMixnet,
+  getMixnetConnectionStatus,
+} from "@/lib/nym-router";
 import { scanBscWallet } from "@/lib/scanner";
 import { connectInjectedWallet } from "@/lib/wallet";
 import type { ExposureReport, NetworkId, RoutingFlowEntry } from "@/lib/types";
@@ -108,6 +112,14 @@ export default function HomePage() {
     }
   };
 
+  const syncMixnetState = () => {
+    const current = getMixnetConnectionStatus();
+    setMixnetStatus(current.status);
+    if (current.error) {
+      setMixnetError(current.error);
+    }
+  };
+
   const handleScanAddress = async (address: string) => {
     setLoading(true);
     setScanError(null);
@@ -126,6 +138,7 @@ export default function HomePage() {
         err instanceof Error ? err.message : "Failed to scan address on BNB Chain."
       );
     } finally {
+      syncMixnetState();
       setLoading(false);
     }
   };
@@ -216,6 +229,7 @@ export default function HomePage() {
             strictBypassGuard={strictBypassGuard}
             onToggleMixnet={handleToggleMixnet}
             onToggleStrictGuard={() => setStrictBypassGuard((v) => !v)}
+            onSyncMixnetStatus={syncMixnetState}
             entries={routingEntries}
             onAddLog={addLog}
           />
