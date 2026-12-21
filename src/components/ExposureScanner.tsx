@@ -344,7 +344,7 @@ export function ExposureScanner({
                 {report.cexLinks.length > 0
                   ? report.cexLinks[0]
                   : report.dataMode === "live-rpc"
-                    ? "Requires History Key"
+                    ? "Optional History Trace"
                     : "None Detected"}
               </p>
               <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
@@ -356,7 +356,7 @@ export function ExposureScanner({
                     onClick={onOpenSettings}
                     className="font-medium text-amber-600 underline hover:text-amber-500 dark:text-amber-400"
                   >
-                    Add free BscScan key in Settings to trace
+                    Optional: Add free BscScan key to trace
                   </button>
                 ) : (
                   "No direct CEX hot-wallet match found"
@@ -377,7 +377,7 @@ export function ExposureScanner({
                 {report.timezoneInference.utcOffset !== "N/A"
                   ? report.timezoneInference.utcOffset
                   : report.dataMode === "live-rpc"
-                    ? "Requires History Key"
+                    ? "Optional History Trace"
                     : "N/A"}
               </p>
               <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
@@ -388,7 +388,7 @@ export function ExposureScanner({
                     onClick={onOpenSettings}
                     className="font-medium text-sky-600 underline hover:text-sky-500 dark:text-sky-400"
                   >
-                    Add free BscScan key in Settings to estimate
+                    Optional: Add free BscScan key to estimate
                   </button>
                 ) : (
                   report.timezoneInference.likelyRegion
@@ -617,13 +617,33 @@ export function ExposureScanner({
       )}
 
       {!report && !loading && (
-        <section className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center dark:border-white/[0.1] dark:bg-[#111214]/60">
-          <p className="text-sm font-semibold text-zinc-900 dark:text-white">
-            Ready for Live BNB Chain Exposure Audit
+        <section className="rounded-2xl border border-dashed border-zinc-300 bg-white/70 p-8 text-center dark:border-white/[0.1] dark:bg-[#111214]/70">
+          <p className="text-base font-semibold text-zinc-900 dark:text-white">
+            New here? Try a 1-click audit in 3 seconds
           </p>
           <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-            Click &quot;Scan Exposure (Live RPC)&quot; above to query real on-chain balances and outbound nonce over Nym Mixnet, or pick an offline Scenario preset to inspect a simulated exposure report.
+            Run a live BNB Chain RPC scan on the prefilled address, or load an offline scenario to see a full cluster graph immediately.
           </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onScanAddress(inputAddress.trim())}
+              className="flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.985] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+            >
+              <Search className="h-3.5 w-3.5" />
+              Run Live Scan Now
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setInputAddress("0x742d35Cc6634C0532925a3b844Bc454e4438f44e");
+                onLoadDemo("whale");
+              }}
+              className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
+            >
+              View Full Cluster Example (Scenario)
+            </button>
+          </div>
         </section>
       )}
     </div>

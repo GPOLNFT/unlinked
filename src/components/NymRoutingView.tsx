@@ -64,6 +64,7 @@ export function NymRoutingView({
   const [benchmarks, setBenchmarks] = useState<LatencyBenchmarkRow[]>([]);
   const [benchLoading, setBenchLoading] = useState(false);
   const [bypassSuiteLoading, setBypassSuiteLoading] = useState(false);
+  const [runAllLoading, setRunAllLoading] = useState(false);
   const [bypassSteps, setBypassSteps] = useState<
     { step: string; passed: boolean; detail: string }[]
   >([]);
@@ -445,6 +446,28 @@ export function NymRoutingView({
 
           <div className="flex flex-col items-start gap-2 lg:items-end">
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={runAllLoading}
+                onClick={async () => {
+                  setRunAllLoading(true);
+                  try {
+                    await runEchoComparison();
+                    await runThreeFlowBenchmark();
+                    await runBypassSuite();
+                  } finally {
+                    setRunAllLoading(false);
+                  }
+                }}
+                className="flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 transition-all hover:bg-amber-400 active:scale-[0.985] disabled:opacity-50"
+              >
+                {runAllLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Zap className="h-4 w-4" />
+                )}
+                Run All Verification Checks
+              </button>
               <button
                 type="button"
                 onClick={() => downloadReport("md")}
