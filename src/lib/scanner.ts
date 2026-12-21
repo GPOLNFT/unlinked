@@ -167,16 +167,29 @@ function inferTimezoneFromTimestamps(timestamps: number[]) {
   };
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${Math.round(ms / 1000)}s`)), ms)
+    ),
+  ]);
+}
+
 async function fetchLiveBnbUsdPrice(options: {
   preferMixnet: boolean;
   strictBypassGuard: boolean;
   onLog?: (entry: RoutingFlowEntry) => void;
 }): Promise<number | null> {
   try {
-    const { response } = await routedFetch(
-      "https://api.coingecko.com/api/v3/simple/price?ids=binancecoin&vs_currencies=usd",
-      { method: "GET" },
-      { ...options, flowName: "CoinGecko BNB/USD Price" }
+    const { response } = await withTimeout(
+      routedFetch(
+        "https://api.coingecko.com/api/v3/simple/price?ids=binancecoin&vs_currencies=usd",
+        { method: "GET" },
+        { ...options, flowName: "CoinGecko BNB/USD Price" }
+      ),
+      7000,
+      "CoinGecko price"
     );
     if (!response.ok) return null;
     const data = (await response.json()) as { binancecoin?: { usd?: number } };
@@ -207,18 +220,30 @@ export async function scanBscWallet(params: {
   const rpcOpts = { preferMixnet, strictBypassGuard, onLog };
 
   const [balRes, nonceRes, codeRes, bnbUsdPrice] = await Promise.all([
-    jsonRpcCall(rpcUrl, "eth_getBalance", [normalizedAddress, "latest"], {
-      ...rpcOpts,
-      flowName: "RPC eth_getBalance",
-    }),
-    jsonRpcCall(rpcUrl, "eth_getTransactionCount", [normalizedAddress, "latest"], {
-      ...rpcOpts,
-      flowName: "RPC eth_getTransactionCount (Nonce)",
-    }),
-    jsonRpcCall(rpcUrl, "eth_getCode", [normalizedAddress, "latest"], {
-      ...rpcOpts,
-      flowName: "RPC eth_getCode",
-    }),
+    withTimeout(
+      jsonRpcCall(rpcUrl, "eth_getBalance", [normalizedAddress, "latest"], {
+        ...rpcOpts,
+        flowName: "RPC eth_getBalance",
+      }),
+      15000,
+      "RPC eth_getBalance"
+    ),
+    withTimeout(
+      jsonRpcCall(rpcUrl, "eth_getTransactionCount", [normalizedAddress, "latest"], {
+        ...rpcOpts,
+        flowName: "RPC eth_getTransactionCount (Nonce)",
+      }),
+      15000,
+      "RPC eth_getTransactionCount"
+    ),
+    withTimeout(
+      jsonRpcCall(rpcUrl, "eth_getCode", [normalizedAddress, "latest"], {
+        ...rpcOpts,
+        flowName: "RPC eth_getCode",
+      }),
+      15000,
+      "RPC eth_getCode"
+    ),
     network === "bsc-mainnet"
       ? fetchLiveBnbUsdPrice(rpcOpts)
       : Promise.resolve(null),
@@ -253,14 +278,18 @@ export async function scanBscWallet(params: {
 
     const tokenChecks = await Promise.allSettled(
       BSC_MAINNET_TOKENS.map(async (token) => {
-        const res = await jsonRpcCall(
-          rpcUrl,
-          "eth_call",
-          [{ to: token.address, data: callData }, "latest"],
-          {
-            ...rpcOpts,
-            flowName: `RPC balanceOf (${token.symbol})`,
-          }
+        const res = await withTimeout(
+          jsonRpcCall(
+            rpcUrl,
+            "eth_call",
+            [{ to: token.address, data: callData }, "latest"],
+            {
+              ...rpcOpts,
+              flowName: `RPC balanceOf (${token.symbol})`,
+            }
+          ),
+          8000,
+          `Token balanceOf (${token.symbol})`
         );
         const raw = BigInt(res.result === "0x" ? "0x0" : res.result);
         const formatted = Number(formatUnits(raw, token.decimals));
