@@ -23,6 +23,10 @@ export default function HomePage() {
   const [network, setNetwork] = useState<NetworkId>("bsc-mainnet");
   const [report, setReport] = useState<ExposureReport | null>(null);
   const [loading, setLoading] = useState(false);
+  const [scanProgress, setScanProgress] = useState<{
+    label: string;
+    percent: number;
+  } | null>(null);
   const [scanError, setScanError] = useState<string | null>(null);
 
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -120,6 +124,7 @@ export default function HomePage() {
 
   const handleScanAddress = async (address: string) => {
     setLoading(true);
+    setScanProgress({ label: "Starting scan...", percent: 10 });
     setScanError(null);
     try {
       const result = await scanBscWallet({
@@ -129,6 +134,7 @@ export default function HomePage() {
         strictBypassGuard: mixnetEnabled ? strictBypassGuard : false,
         bscscanApiKey,
         onLog: addLog,
+        onProgress: (label, percent) => setScanProgress({ label, percent }),
       });
       setReport(result);
     } catch (err) {
@@ -137,6 +143,7 @@ export default function HomePage() {
       );
     } finally {
       syncMixnetState();
+      setScanProgress(null);
       setLoading(false);
     }
   };
@@ -247,6 +254,7 @@ export default function HomePage() {
           <ExposureScanner
             report={report}
             loading={loading}
+            scanProgress={scanProgress}
             error={scanError}
             connectedAddress={connectedAddress}
             mixnetEnabled={mixnetEnabled}
@@ -272,6 +280,7 @@ export default function HomePage() {
               setScanError(null);
               if (addressToScan) {
                 setLoading(true);
+                setScanProgress({ label: "Scanning via Clearnet RPC...", percent: 25 });
                 try {
                   const result = await scanBscWallet({
                     address: addressToScan,
@@ -280,6 +289,7 @@ export default function HomePage() {
                     strictBypassGuard: false,
                     bscscanApiKey,
                     onLog: addLog,
+                    onProgress: (label, percent) => setScanProgress({ label, percent }),
                   });
                   setReport(result);
                 } catch (err) {
@@ -287,6 +297,7 @@ export default function HomePage() {
                     err instanceof Error ? err.message : "Failed to scan address."
                   );
                 } finally {
+                  setScanProgress(null);
                   setLoading(false);
                 }
               }
@@ -382,10 +393,10 @@ export default function HomePage() {
             <div className="mt-4 space-y-4">
               <div>
                 <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                  Optional BscScan / Etherscan v2 Free API Key
+                  Optional History Key (Free BscScan / Etherscan v2 API Key)
                 </label>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                  Not required. The app works out of the box with free BNB Chain RPCs and Sample mode. Adding a free key unlocks live historical transaction clustering and UTC sleep-hour detection.
+                  What does this do? Standard BNB Chain RPC nodes only show your current balance. Adding a free API key from bscscan.com/apis lets Unlinked read past transfers to detect exchange hot-wallet links, neighbor wallets, and probabilistic active hours. Completely optional.
                 </p>
                 <input
                   type="password"

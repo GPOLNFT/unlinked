@@ -17,6 +17,7 @@ import type { ExposureReport } from "@/lib/types";
 interface ExposureScannerProps {
   report: ExposureReport | null;
   loading: boolean;
+  scanProgress: { label: string; percent: number } | null;
   error: string | null;
   connectedAddress: string | null;
   mixnetEnabled: boolean;
@@ -33,6 +34,7 @@ interface ExposureScannerProps {
 export function ExposureScanner({
   report,
   loading,
+  scanProgress,
   error,
   connectedAddress,
   mixnetEnabled,
@@ -48,6 +50,7 @@ export function ExposureScanner({
   const [inputAddress, setInputAddress] = useState(
     report?.address ?? "0x742d35Cc6634C0532925a3b844Bc454e4438f44e"
   );
+  const [walletJustConnected, setWalletJustConnected] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -170,7 +173,7 @@ export function ExposureScanner({
               const addr = await onConnectWallet();
               if (addr) {
                 setInputAddress(addr);
-                onScanAddress(addr);
+                setWalletJustConnected(true);
               }
             }}
             className="flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-zinc-200 bg-white px-5 py-4 text-sm font-semibold text-zinc-800 shadow-xs transition-all duration-150 hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-100 dark:hover:bg-white/[0.08]"
@@ -181,6 +184,33 @@ export function ExposureScanner({
               : "Connect Wallet"}
           </button>
         </form>
+
+        {walletJustConnected && !loading && (
+          <div className="relative mt-3 flex items-center justify-between rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-800 dark:text-emerald-200">
+            <span>
+              Wallet connected (read-only). Nothing is signed or sent. Click <strong>Scan Exposure (Live RPC)</strong> when you are ready.
+            </span>
+          </div>
+        )}
+
+        {loading && scanProgress && (
+          <div className="relative mt-4 space-y-2 rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3.5 dark:border-white/[0.08] dark:bg-white/[0.03]">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-zinc-700 dark:text-zinc-200">
+                {scanProgress.label}
+              </span>
+              <span className="font-mono text-zinc-500 dark:text-zinc-400">
+                {scanProgress.percent}%
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-white/[0.08]">
+              <div
+                className="h-full rounded-full bg-amber-500 transition-all duration-300"
+                style={{ width: `${scanProgress.percent}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {mixnetEnabled && mixnetStatus === "error" && (
           <div className="relative mt-4 flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 sm:flex-row sm:items-center sm:justify-between dark:text-amber-200">

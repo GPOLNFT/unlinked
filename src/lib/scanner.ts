@@ -207,9 +207,17 @@ export async function scanBscWallet(params: {
   strictBypassGuard: boolean;
   bscscanApiKey?: string;
   onLog?: (entry: RoutingFlowEntry) => void;
+  onProgress?: (label: string, percent: number) => void;
 }): Promise<ExposureReport> {
-  const { address, network, preferMixnet, strictBypassGuard, bscscanApiKey, onLog } =
-    params;
+  const {
+    address,
+    network,
+    preferMixnet,
+    strictBypassGuard,
+    bscscanApiKey,
+    onLog,
+    onProgress,
+  } = params;
 
   if (!isAddress(address, { strict: false })) {
     throw new Error("Invalid EVM/BSC wallet address format.");
@@ -218,6 +226,13 @@ export async function scanBscWallet(params: {
   const normalizedAddress = getAddress(address.toLowerCase());
   const rpcUrl = RPC_URLS[network];
   const rpcOpts = { preferMixnet, strictBypassGuard, onLog };
+
+  onProgress?.(
+    preferMixnet
+      ? "Routing RPC query through Nym Mixnet..."
+      : "Connecting to BNB Chain RPC...",
+    20
+  );
 
   const [balRes, nonceRes, codeRes, bnbUsdPrice] = await Promise.all([
     jsonRpcCall(rpcUrl, "eth_getBalance", [normalizedAddress, "latest"], {
@@ -243,6 +258,8 @@ export async function scanBscWallet(params: {
     bnbUsdPrice !== null ? Math.round(Number(bnbFormatted) * bnbUsdPrice) : null;
   const txCount = Number.parseInt(nonceRes.result || "0x0", 16);
   const isContract = (codeRes.result ?? "0x").length > 2;
+
+  onProgress?.("Reading BEP-20 stablecoin balances...", 65);
 
   const tokenHoldings: TokenHolding[] = [
     {
@@ -334,6 +351,7 @@ export async function scanBscWallet(params: {
 
   // Optional BscScan Free Tier txlist enrichment
   if (bscscanApiKey && bscscanApiKey.trim().length > 5) {
+    onProgress?.("Fetching historical transactions from BscScan...", 85);
     const chainId = network === "bsc-mainnet" ? 56 : 97;
     const url = `https://api.etherscan.io/v2/api?chainid=${chainId}&module=account&action=txlist&address=${normalizedAddress}&page=1&offset=50&sort=desc&apikey=${encodeURIComponent(bscscanApiKey.trim())}`;
     try {
@@ -487,6 +505,7 @@ export async function scanBscWallet(params: {
     });
   }
 
+  onProgress?.("Calculating exposure score...", 95);
   const finalScore = Math.min(100, score);
 
   return {
