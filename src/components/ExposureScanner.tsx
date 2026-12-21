@@ -22,7 +22,8 @@ interface ExposureScannerProps {
   mixnetEnabled: boolean;
   mixnetStatus: "disconnected" | "connecting" | "connected" | "error";
   onRetryMixnet: () => void;
-  onSwitchToClearnet: () => void;
+  onSwitchToClearnet: (addressToScan?: string) => void;
+  onOpenSettings: () => void;
   onConnectWallet: () => Promise<string | null>;
   onScanAddress: (address: string) => void;
   onLoadDemo: (key: "whale" | "farmer" | "fresh") => void;
@@ -38,6 +39,7 @@ export function ExposureScanner({
   mixnetStatus,
   onRetryMixnet,
   onSwitchToClearnet,
+  onOpenSettings,
   onConnectWallet,
   onScanAddress,
   onLoadDemo,
@@ -198,10 +200,10 @@ export function ExposureScanner({
               </button>
               <button
                 type="button"
-                onClick={onSwitchToClearnet}
+                onClick={() => onSwitchToClearnet(inputAddress.trim())}
                 className="rounded-lg border border-amber-500/40 bg-white/70 px-3 py-1.5 font-semibold text-amber-900 transition-all hover:bg-white dark:bg-white/[0.06] dark:text-amber-200 dark:hover:bg-white/[0.12]"
               >
-                Continue on Clearnet
+                Scan on Clearnet Now
               </button>
             </div>
           </div>
@@ -256,7 +258,7 @@ export function ExposureScanner({
             <button
               type="button"
               onClick={onProceedToClean}
-              className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-150 hover:bg-emerald-500 active:scale-[0.985] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-150 hover:bg-emerald-500 active:scale-[0.985] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
             >
               Clean &amp; Unlink This Wallet
               <ArrowRight className="h-3.5 w-3.5" />
@@ -339,12 +341,26 @@ export function ExposureScanner({
                 </div>
               </div>
               <p className="mt-2.5 text-base font-semibold text-zinc-950 dark:text-white">
-                {report.cexLinks.length > 0 ? report.cexLinks[0] : "None Detected"}
+                {report.cexLinks.length > 0
+                  ? report.cexLinks[0]
+                  : report.dataMode === "live-rpc"
+                    ? "Requires History Key"
+                    : "None Detected"}
               </p>
               <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                {report.cexLinks.length > 0
-                  ? `${report.cexLinks.length} exchange deposit/withdrawal trails`
-                  : "No direct CEX hot-wallet match found"}
+                {report.cexLinks.length > 0 ? (
+                  `${report.cexLinks.length} exchange deposit/withdrawal trails`
+                ) : report.dataMode === "live-rpc" ? (
+                  <button
+                    type="button"
+                    onClick={onOpenSettings}
+                    className="font-medium text-amber-600 underline hover:text-amber-500 dark:text-amber-400"
+                  >
+                    Add free BscScan key in Settings to trace
+                  </button>
+                ) : (
+                  "No direct CEX hot-wallet match found"
+                )}
               </p>
             </div>
 
@@ -358,10 +374,25 @@ export function ExposureScanner({
                 </div>
               </div>
               <p className="mt-2.5 text-base font-semibold text-zinc-950 dark:text-white">
-                {report.timezoneInference.utcOffset}
+                {report.timezoneInference.utcOffset !== "N/A"
+                  ? report.timezoneInference.utcOffset
+                  : report.dataMode === "live-rpc"
+                    ? "Requires History Key"
+                    : "N/A"}
               </p>
               <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                {report.timezoneInference.likelyRegion}
+                {report.dataMode === "live-rpc" &&
+                report.timezoneInference.utcOffset === "N/A" ? (
+                  <button
+                    type="button"
+                    onClick={onOpenSettings}
+                    className="font-medium text-sky-600 underline hover:text-sky-500 dark:text-sky-400"
+                  >
+                    Add free BscScan key in Settings to estimate
+                  </button>
+                ) : (
+                  report.timezoneInference.likelyRegion
+                )}
               </p>
             </div>
           </div>

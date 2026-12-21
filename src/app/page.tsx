@@ -187,13 +187,34 @@ export default function HomePage() {
                 setMixnetError(res.error ?? "Failed to connect to Nym mixnet gateway");
               }
             }}
-            onSwitchToClearnet={async () => {
+            onSwitchToClearnet={async (addressToScan) => {
               await disconnectNymMixnet();
               setMixnetEnabled(false);
               setMixnetStatus("disconnected");
               setMixnetError(null);
               setScanError(null);
+              if (addressToScan) {
+                setLoading(true);
+                try {
+                  const result = await scanBscWallet({
+                    address: addressToScan,
+                    network,
+                    preferMixnet: false,
+                    strictBypassGuard: false,
+                    bscscanApiKey,
+                    onLog: addLog,
+                  });
+                  setReport(result);
+                } catch (err) {
+                  setScanError(
+                    err instanceof Error ? err.message : "Failed to scan address."
+                  );
+                } finally {
+                  setLoading(false);
+                }
+              }
             }}
+            onOpenSettings={() => setSettingsOpen(true)}
             onConnectWallet={handleConnectWallet}
             onScanAddress={handleScanAddress}
             onLoadDemo={handleLoadDemo}
