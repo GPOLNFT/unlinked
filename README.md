@@ -70,6 +70,12 @@ Unlinked solves this in a unified 4-step workflow:
 - **AnomaPay Module:** Generates a real cryptographic `UserKeyring` and `PayAddress` via `@anomaorg/anoma-app-sdk` as a migration preview; full shielded relayer settlement is outside the zero-cost client demo.
 - **Sybil Proof Module:** Uses `@semaphore-protocol/core` v4 to build real identity commitments and Merkle group roots with local nullifier tracking as a prototype; an on-chain Groth16 verifier contract is not deployed in this version.
 
+## What's Next (Roadmap)
+
+- **Full AnomaPay Shielded Relayer Settlement:** Connect the generated `PayAddress` directly to live Anoma relayer settlement for end-to-end shielded transfers without direct wallet links.
+- **Multichain Wallet Hygiene:** Expand beyond BNB Chain to Arbitrum, Base, Optimism, and Ethereum, unifying exposure audits, token approval revokes, and guided clean migrations.
+- **On-Chain Semaphore ZK Verifier:** Deploy an on-chain Semaphore v4 verifier contract so fresh private wallets can prove unique human reputation without revealing their previous address.
+
 ## Running Locally & Testing
 
 ```bash
