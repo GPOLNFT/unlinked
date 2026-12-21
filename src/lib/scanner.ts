@@ -220,30 +220,18 @@ export async function scanBscWallet(params: {
   const rpcOpts = { preferMixnet, strictBypassGuard, onLog };
 
   const [balRes, nonceRes, codeRes, bnbUsdPrice] = await Promise.all([
-    withTimeout(
-      jsonRpcCall(rpcUrl, "eth_getBalance", [normalizedAddress, "latest"], {
-        ...rpcOpts,
-        flowName: "RPC eth_getBalance",
-      }),
-      15000,
-      "RPC eth_getBalance"
-    ),
-    withTimeout(
-      jsonRpcCall(rpcUrl, "eth_getTransactionCount", [normalizedAddress, "latest"], {
-        ...rpcOpts,
-        flowName: "RPC eth_getTransactionCount (Nonce)",
-      }),
-      15000,
-      "RPC eth_getTransactionCount"
-    ),
-    withTimeout(
-      jsonRpcCall(rpcUrl, "eth_getCode", [normalizedAddress, "latest"], {
-        ...rpcOpts,
-        flowName: "RPC eth_getCode",
-      }),
-      15000,
-      "RPC eth_getCode"
-    ),
+    jsonRpcCall(rpcUrl, "eth_getBalance", [normalizedAddress, "latest"], {
+      ...rpcOpts,
+      flowName: "RPC eth_getBalance",
+    }),
+    jsonRpcCall(rpcUrl, "eth_getTransactionCount", [normalizedAddress, "latest"], {
+      ...rpcOpts,
+      flowName: "RPC eth_getTransactionCount (Nonce)",
+    }),
+    jsonRpcCall(rpcUrl, "eth_getCode", [normalizedAddress, "latest"], {
+      ...rpcOpts,
+      flowName: "RPC eth_getCode",
+    }),
     network === "bsc-mainnet"
       ? fetchLiveBnbUsdPrice(rpcOpts)
       : Promise.resolve(null),

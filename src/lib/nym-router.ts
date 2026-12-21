@@ -177,7 +177,17 @@ export async function routedFetch(
 
     if (!options.forceOffline && cachedMixFetch && mixnetStatus === "connected") {
       try {
-        const res = await cachedMixFetch(url, init);
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const res = await Promise.race([
+          cachedMixFetch(url, init),
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () => reject(new Error("Mixnet request timed out after 10s")),
+              10000
+            );
+          }),
+        ]);
+        if (timer) clearTimeout(timer);
         const latencyMs = Math.round(performance.now() - start);
         options.onLog?.({
           id: crypto.randomUUID(),
