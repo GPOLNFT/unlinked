@@ -33,7 +33,7 @@ export default function HomePage() {
     "disconnected" | "connecting" | "connected" | "error"
   >("connecting");
   const [mixnetError, setMixnetError] = useState<string | null>(null);
-  const [strictBypassGuard, setStrictBypassGuard] = useState(true);
+  const [strictBypassGuard, setStrictBypassGuard] = useState(false);
 
   const [routingEntries, setRoutingEntries] = useState<RoutingFlowEntry[]>([]);
   const [howToUseOpen, setHowToUseOpen] = useState(false);
@@ -166,6 +166,83 @@ export default function HomePage() {
       />
 
       <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+        {/* Guided Next-Step Bar for First-Time Users & Judges */}
+        <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-amber-500/25 bg-gradient-to-r from-amber-500/[0.08] via-white to-emerald-500/[0.06] px-5 py-3.5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-amber-400/20 dark:from-amber-500/[0.08] dark:via-[#111214] dark:to-emerald-500/[0.06]">
+          <div className="flex items-center gap-3 text-xs">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500 font-mono text-[11px] font-bold text-zinc-950">
+              {activeTab === "scanner"
+                ? report
+                  ? "2"
+                  : "1"
+                : activeTab === "clean"
+                  ? "3"
+                  : activeTab === "nym"
+                    ? "4"
+                    : "✓"}
+            </span>
+            <p className="font-medium text-zinc-800 dark:text-zinc-200">
+              {activeTab === "scanner" && !report && (
+                <>
+                  <span className="font-semibold text-amber-700 dark:text-amber-300">
+                    Start here:
+                  </span>{" "}
+                  Click <strong>Connect Wallet</strong>, paste any BSC address, or pick a <strong>Scenario</strong> button below, then click <strong>Scan Exposure</strong>.
+                </>
+              )}
+              {activeTab === "scanner" && report && (
+                <>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                    Audit complete:
+                  </span>{" "}
+                  Next, reduce on-chain linkability in <strong>Clean &amp; Unlink</strong> or prove network privacy in <strong>Nym Routing</strong>.
+                </>
+              )}
+              {activeTab === "clean" && (
+                <>
+                  <span className="font-semibold text-amber-700 dark:text-amber-300">
+                    Step 2:
+                  </span>{" "}
+                  Check your migration plan with the Anti-Leak Guard, generate an AnomaPay PayAddress, then verify your network in <strong>Nym Routing</strong>.
+                </>
+              )}
+              {activeTab === "nym" && (
+                <>
+                  <span className="font-semibold text-sky-700 dark:text-sky-300">
+                    Step 3:
+                  </span>{" "}
+                  Click <strong>Echo IP</strong>, <strong>3-Flow Test</strong>, and <strong>Run Bypass Suite</strong>, then export your <strong>Privacy Audit Certificate</strong>.
+                </>
+              )}
+              {activeTab === "reputation" && (
+                <>
+                  <span className="font-semibold text-amber-700 dark:text-amber-300">
+                    Bonus Prototype:
+                  </span>{" "}
+                  Test single-use Semaphore identity commitments and duplicate nullifier rejection.
+                </>
+              )}
+            </p>
+          </div>
+
+          {activeTab === "scanner" && report && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("nym")}
+              className="shrink-0 whitespace-nowrap rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+            >
+              Go to Nym Verification →
+            </button>
+          )}
+          {activeTab === "clean" && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("nym")}
+              className="shrink-0 whitespace-nowrap rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+            >
+              Next: Verify Nym Routing →
+            </button>
+          )}
+        </div>
         {activeTab === "scanner" && (
           <ExposureScanner
             report={report}

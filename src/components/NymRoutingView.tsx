@@ -633,7 +633,9 @@ export function NymRoutingView({
             {strictBypassGuard ? "Fail-Closed ON" : "Fallback Allowed"}
           </p>
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Blocks silent clearnet fallback when Nym is unreachable.
+            {strictBypassGuard
+              ? "Fail-Closed: blocks clearnet fallback if Nym is offline."
+              : "Smart Fallback: auto-falls back to clearnet if Nym gateway times out."}
           </p>
           <div className="mt-3 flex gap-2">
             <button
