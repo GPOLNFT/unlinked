@@ -74,6 +74,7 @@ export function NymRoutingView({
     markdown: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const resultsGridRef = useRef<HTMLDivElement | null>(null);
   const [certVerification, setCertVerification] = useState<{
     valid: boolean;
     message: string;
@@ -730,7 +731,13 @@ export function NymRoutingView({
             <button
               type="button"
               disabled={echoLoading}
-              onClick={runEchoComparison}
+              onClick={async () => {
+                await runEchoComparison();
+                resultsGridRef.current?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "nearest",
+                });
+              }}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-sky-500 active:scale-[0.985] disabled:opacity-50 dark:bg-sky-500 dark:text-zinc-950 dark:hover:bg-sky-400"
             >
               {echoLoading ? (
@@ -743,7 +750,13 @@ export function NymRoutingView({
             <button
               type="button"
               disabled={benchLoading}
-              onClick={runThreeFlowBenchmark}
+              onClick={async () => {
+                await runThreeFlowBenchmark();
+                resultsGridRef.current?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "nearest",
+                });
+              }}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition-all hover:bg-emerald-500 active:scale-[0.985] disabled:opacity-50 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
             >
               {benchLoading ? (
@@ -754,6 +767,13 @@ export function NymRoutingView({
               3-Flow Test
             </button>
           </div>
+          {(echoResult || benchmarks.length > 0) && (
+            <p className="mt-2.5 font-mono text-[11px] text-emerald-600 dark:text-emerald-300">
+              {echoResult ? `Echo: ${echoResult.clearnetIp ?? "Err"} vs ${echoResult.mixnetIp ?? "Offline"}` : ""}
+              {echoResult && benchmarks.length > 0 ? " | " : ""}
+              {benchmarks.length > 0 ? `3-Flow: ${benchmarks.length}/3 Done (below ↓)` : ""}
+            </p>
+          )}
         </div>
       </div>
 
@@ -785,7 +805,7 @@ export function NymRoutingView({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div ref={resultsGridRef} className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
           <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
             Echo Service Source IP Comparison
