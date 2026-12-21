@@ -17,6 +17,7 @@ let cachedMixFetch: MixFetchFn | null = null;
 let mixnetStatus: "disconnected" | "connecting" | "connected" | "error" = "disconnected";
 let lastMixnetError: string | null = null;
 let inFlightConnect: Promise<{ ok: boolean; error?: string }> | null = null;
+let pendingMixFetchSetup: Promise<MixFetchFn> | null = null;
 
 export function getMixnetConnectionStatus() {
   return {
@@ -41,22 +42,27 @@ export async function connectNymMixnet(timeoutMs = 25000): Promise<{
     return inFlightConnect;
   }
 
-  const wasError = mixnetStatus === "error";
   mixnetStatus = "connecting";
   lastMixnetError = null;
 
   inFlightConnect = (async () => {
     try {
       const mod = await import("@nymproject/mix-fetch");
-      if (wasError) {
-        try {
-          await mod.disconnectMixTunnel();
-        } catch {
-          // Ignore stale tunnel cleanup errors before retry
-        }
+
+      // Check if WASM tunnel is already running from an earlier initialization
+      const state = typeof mod.getTunnelState === "function" ? mod.getTunnelState() : null;
+      if (state && String(state).toLowerCase().includes("connected")) {
+        cachedMixFetch = mod.mixFetch as MixFetchFn;
+        mixnetStatus = "connected";
+        return { ok: true };
       }
+
+      // Reuse any still-running setup promise so setupMixTunnel is never called twice
+      if (!pendingMixFetchSetup) {
+        pendingMixFetchSetup = mod.createMixFetch() as Promise<MixFetchFn>;
+      }
+
       let timer: ReturnType<typeof setTimeout> | undefined;
-      const setupPromise = mod.createMixFetch();
       const timeoutPromise = new Promise<never>((_, reject) => {
         timer = setTimeout(
           () => reject(new Error("Nym gateway handshake timed out after 25s")),
@@ -64,7 +70,7 @@ export async function connectNymMixnet(timeoutMs = 25000): Promise<{
         );
       });
 
-      const fn = (await Promise.race([setupPromise, timeoutPromise])) as MixFetchFn;
+      const fn = await Promise.race([pendingMixFetchSetup, timeoutPromise]);
       if (timer) clearTimeout(timer);
       cachedMixFetch = fn;
       mixnetStatus = "connected";
@@ -72,9 +78,22 @@ export async function connectNymMixnet(timeoutMs = 25000): Promise<{
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Failed to initialize Nym mix-fetch";
+
+      // If WASM tunnel was already initialized, bind directly to mod.mixFetch
+      if (message.toLowerCase().includes("already initialised") || message.toLowerCase().includes("already initialized")) {
+        try {
+          const mod = await import("@nymproject/mix-fetch");
+          cachedMixFetch = mod.mixFetch as MixFetchFn;
+          mixnetStatus = "connected";
+          lastMixnetError = null;
+          return { ok: true };
+        } catch {
+          // fall through to error
+        }
+      }
+
       mixnetStatus = "error";
       lastMixnetError = message;
-      cachedMixFetch = null;
       return { ok: false, error: message };
     } finally {
       inFlightConnect = null;
@@ -86,17 +105,10 @@ export async function connectNymMixnet(timeoutMs = 25000): Promise<{
 
 export async function disconnectNymMixnet(): Promise<void> {
   if (typeof window === "undefined") return;
-  try {
-    const mod = await import("@nymproject/mix-fetch");
-    await mod.disconnectMixTunnel();
-  } catch {
-    // Ignore disconnect errors if tunnel was never opened
-  } finally {
-    cachedMixFetch = null;
-    mixnetStatus = "disconnected";
-    lastMixnetError = null;
-    inFlightConnect = null;
-  }
+  cachedMixFetch = null;
+  mixnetStatus = "disconnected";
+  lastMixnetError = null;
+  inFlightConnect = null;
 }
 
 /**
