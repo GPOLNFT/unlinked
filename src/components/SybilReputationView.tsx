@@ -206,7 +206,7 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
             <div className="mt-6 flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 p-8 text-center dark:border-white/[0.1]">
               <ShieldCheck className="h-8 w-8 text-zinc-400 dark:text-zinc-600" />
               <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
-                Click &quot;Mint Semaphore ZK Proof&quot; to generate a real Semaphore v4 identity commitment and Merkle group root.
+                Click &quot;Generate Semaphore Identity Prototype&quot; to generate a Semaphore v4 identity commitment and Merkle group root.
               </p>
               <p className="mt-1.5 flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-300">
                 <Sparkles className="h-3 w-3" />

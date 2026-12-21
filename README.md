@@ -1,6 +1,12 @@
 # Unlinked
 
-**Unlinked is a network-privacy-first BNB Chain wallet exposure auditor and guided migration assistant that routes outbound RPC and explorer traffic through the Nym Mixnet.**
+**Your Wallet. Your Network. Your Privacy.**
+Unlinked is a verifiable privacy control center for BNB Chain that detects wallet exposure, routes outbound RPC and explorer traffic through the Nym Mixnet, verifies protection with live network tests, and exports an auditable Privacy Audit Certificate.
+
+- **Detect:** Exposure Scanner (`eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, BEP-20 `balanceOf`)
+- **Protect:** Nym Mixnet (`@nymproject/mix-fetch`) + fail-closed Strict Bypass Guard
+- **Verify:** Same-service Echo IP comparison + 3-flow BNB Chain RPC benchmark
+- **Prove:** Exportable **Privacy Audit Certificate** (`.md` / `.json`)
 
 Live Demo: https://unlinked-bnb.vercel.app/
 GitHub Repository: https://github.com/GPOLNFT/unlinked
@@ -36,8 +42,8 @@ Unlinked solves this in a unified 4-step workflow:
 ### Observed Echo IP & 3-Flow Benchmark (Live Verification on Vercel)
 
 - **Same-Service Echo IP Comparison (`api.ipify.org`):**
-  - Clearnet Observed IP: `81.215.239.91` (`885 ms`)
-  - Nym Mixnet Exit IP: `91.226.227.193` (`3628 ms`)
+  - Clearnet Observed IP: `81.215.xxx.xxx` (Masked Clearnet IP, `296 ms`)
+  - Nym Mixnet Exit IP: `85.17.180.151` (`5073 ms`)
 - **3-Flow BNB Chain RPC Latency Comparison:**
 
 | Flow | RPC Method | Clearnet (ms) | Mixnet (ms) |

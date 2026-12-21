@@ -280,10 +280,13 @@ export function NymRoutingView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `unlinked-nym-routing-report.${format}`;
+    a.download = `unlinked-privacy-audit-certificate.${format}`;
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  const pipelineActive = mixnetEnabled && mixnetStatus === "connected";
+  const pipelineBlocked = mixnetEnabled && mixnetStatus !== "connected" && strictBypassGuard;
 
   return (
     <div className="animate-fade-up space-y-8">
@@ -294,10 +297,10 @@ export function NymRoutingView({
               Nym Mixnet Network Privacy &amp; Verification
             </p>
             <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
-              Route BNB Chain RPC traffic through Nym Mixnet and prove zero IP leaks.
+              Verify that your BNB Chain RPC traffic is actually protected.
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              Public RPC providers log your home IP alongside every wallet address you query. Toggle Nym Mixnet ON to shield RPC metadata, verify source IPs, and export the judge-ready Routing Report.
+              Public RPC providers log your home IP alongside every wallet address you query. Inspect the live network pipeline, verify source IPs on the same echo service, and export your Privacy Audit Certificate.
             </p>
           </div>
 
@@ -308,7 +311,7 @@ export function NymRoutingView({
               className="flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.985] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <Download className="h-4 w-4" />
-              Export Report (.md)
+              Export Audit Certificate (.md)
             </button>
             <button
               type="button"
@@ -318,6 +321,74 @@ export function NymRoutingView({
               <Download className="h-4 w-4" />
               Export JSON
             </button>
+          </div>
+        </div>
+
+        {/* Live Network-Flow Pipeline Visualization */}
+        <div className="mt-6 rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-[#08090A]">
+          <div className="mb-3 flex items-center justify-between text-xs">
+            <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+              Live Network-Flow Pipeline
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium ${
+                pipelineActive
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  : pipelineBlocked
+                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                    : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  pipelineActive
+                    ? "animate-pulse bg-emerald-500"
+                    : pipelineBlocked
+                      ? "bg-rose-500"
+                      : "bg-amber-500"
+                }`}
+              />
+              {pipelineActive
+                ? "Protected via Nym Sphinx Mixnet"
+                : pipelineBlocked
+                  ? "Fail-Closed: Clearnet Blocked"
+                  : mixnetStatus === "connecting"
+                    ? "Connecting Nym Gateway..."
+                    : "Clearnet Baseline"}
+            </span>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-4">
+            {[
+              { title: "1. Browser Client", sub: "Unlinked dApp" },
+              {
+                title: "2. Sphinx Tunnel",
+                sub: pipelineActive ? "Encrypted Hops" : "Standby / Guard",
+              },
+              {
+                title: "3. Nym Exit Node",
+                sub: echoResult?.mixnetIp ?? (pipelineActive ? "Active Exit" : "Offline"),
+              },
+              { title: "4. BNB Chain RPC", sub: "Zero Home IP Leak" },
+            ].map((node, idx) => (
+              <div
+                key={node.title}
+                className={`rounded-xl border p-3 text-xs transition-colors ${
+                  pipelineActive
+                    ? "border-emerald-500/30 bg-emerald-500/[0.06]"
+                    : idx === 1 && pipelineBlocked
+                      ? "border-rose-500/30 bg-rose-500/[0.06]"
+                      : "border-zinc-200/80 bg-white dark:border-white/[0.06] dark:bg-[#111214]"
+                }`}
+              >
+                <p className="font-semibold text-zinc-950 dark:text-white">
+                  {node.title}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {node.sub}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>

@@ -81,10 +81,10 @@ export function CleanWizard({
           AnomaPay Guided Privacy Migration
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
-          Move to a fresh wallet without linking your old identity.
+          Reduce measurable on-chain linkability when migrating to a fresh wallet.
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-          Most privacy leaks happen during withdrawal. The Anti-Leak Guard checks your plan before execution and blocks amount, timing, and gas-funding mistakes.
+          Most privacy leaks happen during withdrawal. The Anti-Leak Guard checks your plan before execution to reduce amount, timing, and direct gas-funding correlation risks.
         </p>
       </section>
 

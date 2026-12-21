@@ -212,8 +212,9 @@ export function buildRoutingReportMarkdown(params: {
   const blockedCount = entries.filter((e) => e.status === "blocked-bypass").length;
 
   const lines: string[] = [
-    "# Unlinked - Nym Mixnet Routing Report",
+    "# Unlinked - Privacy Audit Certificate & Nym Routing Report",
     "",
+    `Certificate ID: ${crypto.randomUUID()}`,
     `Generated: ${new Date().toISOString()}`,
     `Strict Bypass Guard: ${strictBypassGuard ? "ENABLED (fails closed if mixnet is offline)" : "DISABLED"}`,
     "",

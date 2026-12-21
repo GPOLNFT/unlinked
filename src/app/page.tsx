@@ -24,10 +24,10 @@ export default function HomePage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [connectedAddress, setConnectedAddress] = useState<string | null>(null);
 
-  const [mixnetEnabled, setMixnetEnabled] = useState(false);
+  const [mixnetEnabled, setMixnetEnabled] = useState(true);
   const [mixnetStatus, setMixnetStatus] = useState<
     "disconnected" | "connecting" | "connected" | "error"
-  >("disconnected");
+  >("connecting");
   const [mixnetError, setMixnetError] = useState<string | null>(null);
   const [strictBypassGuard, setStrictBypassGuard] = useState(true);
 
@@ -41,6 +41,23 @@ export default function HomePage() {
     const initial = saved === "light" ? "light" : "dark";
     setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
+
+    // Auto-connect Nym Mixnet on startup so outbound RPC queries are protected by default
+    let cancelled = false;
+    (async () => {
+      const res = await connectNymMixnet();
+      if (cancelled) return;
+      if (res.ok) {
+        setMixnetStatus("connected");
+      } else {
+        setMixnetStatus("error");
+        setMixnetError(res.error ?? "Failed to connect to Nym mixnet gateway");
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleToggleTheme = () => {
