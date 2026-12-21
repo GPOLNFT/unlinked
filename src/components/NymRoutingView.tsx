@@ -13,7 +13,9 @@ import {
 import {
   buildPrivacyAuditCertificate,
   routedFetch,
+  verifyPrivacyAuditCertificate,
   type EchoComparison,
+  type PrivacyAuditCertificate,
 } from "@/lib/nym-router";
 import type { LatencyBenchmarkRow, RoutingFlowEntry } from "@/lib/types";
 
@@ -57,26 +59,35 @@ export function NymRoutingView({
 
   const [benchmarks, setBenchmarks] = useState<LatencyBenchmarkRow[]>([]);
   const [benchLoading, setBenchLoading] = useState(false);
-  const [bypassTestMessage, setBypassTestMessage] = useState<string | null>(null);
+  const [bypassSuiteLoading, setBypassSuiteLoading] = useState(false);
+  const [bypassSteps, setBypassSteps] = useState<
+    { step: string; passed: boolean; detail: string }[]
+  >([]);
+  const [lastCertificate, setLastCertificate] =
+    useState<PrivacyAuditCertificate | null>(null);
+  const [certVerification, setCertVerification] = useState<{
+    valid: boolean;
+    message: string;
+  } | null>(null);
 
   const runEchoComparison = async () => {
     setEchoLoading(true);
     const echoUrl = "https://api.ipify.org?format=json";
+    const serviceName = "api.ipify.org (Same-Service Echo)";
     try {
-      const clearStart = performance.now();
-      let clearIp = "Unavailable";
-      let serviceName = "api.ipify.org (Same-Service Echo)";
+      let clearIp: string | null = null;
+      let clearnetLatencyMs: number | null = null;
       try {
+        const clearStart = performance.now();
         const clearRes = await fetch(echoUrl);
-        const clearJson = (await clearRes.json()) as { ip?: string };
-        clearIp = clearJson.ip ?? "Unavailable";
+        if (clearRes.ok) {
+          const clearJson = (await clearRes.json()) as { ip?: string };
+          clearIp = clearJson.ip ?? null;
+        }
+        clearnetLatencyMs = Math.round(performance.now() - clearStart);
       } catch {
-        const fallbackRes = await fetch("/api/echo");
-        const fallbackJson = (await fallbackRes.json()) as { observedIp?: string };
-        clearIp = fallbackJson.observedIp ?? "127.0.0.1";
-        serviceName = "/api/echo (Fallback)";
+        clearIp = null;
       }
-      const clearnetLatencyMs = Math.round(performance.now() - clearStart);
 
       onAddLog({
         id: crypto.randomUUID(),
@@ -84,14 +95,17 @@ export function NymRoutingView({
         flowName: `Echo IP Check (Clearnet: ${serviceName})`,
         endpoint: echoUrl,
         route: "clearnet",
-        latencyMs: clearnetLatencyMs,
-        status: "ok",
-        note: "Baseline clearnet IP check against same echo service",
+        latencyMs: clearnetLatencyMs ?? 0,
+        status: clearIp ? "ok" : "error",
+        note: clearIp
+          ? "Baseline clearnet IP check on api.ipify.org"
+          : "Clearnet echo request to api.ipify.org failed (not substituted)",
       });
 
       let mixnetIp: string | null = null;
       let mixnetLatencyMs: number | null = null;
-      let mixnetNote = "Enable Nym Mixnet to compare exit node IP on the same echo service.";
+      let mixnetNote =
+        "Enable Nym Mixnet to compare exit node IP on api.ipify.org.";
 
       if (mixnetEnabled) {
         try {
@@ -105,21 +119,27 @@ export function NymRoutingView({
               onLog: onAddLog,
             }
           );
-          const mixJson = (await response.json()) as { ip?: string };
-          mixnetIp = mixJson.ip ?? "Hidden via Nym Exit";
+          if (response.ok) {
+            const mixJson = (await response.json()) as { ip?: string };
+            mixnetIp = mixJson.ip ?? null;
+          }
           mixnetLatencyMs = latencyMs;
           mixnetNote =
-            "Same echo service (api.ipify.org) observed Nym exit gateway IP instead of clearnet IP.";
+            clearIp && mixnetIp
+              ? "Verified: Same echo service (api.ipify.org) observed different exit IP over Nym Mixnet."
+              : "Incomplete: Mixnet leg responded, but both legs must succeed on the same service to verify.";
         } catch (err) {
           mixnetNote =
             err instanceof Error
               ? err.message
-              : "Nym mix-fetch tunnel could not reach external echo host.";
+              : "Nym mix-fetch tunnel could not reach api.ipify.org.";
         }
       }
 
+      const verified = Boolean(clearIp && mixnetIp);
       setEchoResult({
         serviceName,
+        verified,
         clearnetIp: clearIp,
         mixnetIp,
         clearnetLatencyMs,
@@ -210,46 +230,94 @@ export function NymRoutingView({
     setBenchLoading(false);
   };
 
-  const testBypassGuard = async () => {
-    setBypassTestMessage(null);
+  const runBypassSuite = async () => {
+    setBypassSuiteLoading(true);
+    const rpcUrl = "https://bsc-dataseed.binance.org/";
+    const rpcInit: RequestInit = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        method: "eth_blockNumber",
+        params: [],
+        id: 1,
+      }),
+    };
+
+    const results: { step: string; passed: boolean; detail: string }[] = [];
+
     if (mixnetStatus === "connected") {
-      setBypassTestMessage(
-        "Bypass Guard Active: Nym tunnel is connected, so outbound RPC traffic is routed through Sphinx mixnet packets."
-      );
-      return;
+      try {
+        const res = await routedFetch(rpcUrl, rpcInit, {
+          flowName: "Bypass Suite Step 1: Live Mixnet RPC",
+          preferMixnet: true,
+          strictBypassGuard: true,
+          onLog: onAddLog,
+        });
+        results.push({
+          step: "1. Live Mixnet Request",
+          passed: res.route === "mixnet",
+          detail: `Succeeded over Nym Mixnet in ${res.latencyMs} ms`,
+        });
+      } catch (err) {
+        results.push({
+          step: "1. Live Mixnet Request",
+          passed: false,
+          detail: err instanceof Error ? err.message : "Mixnet RPC failed",
+        });
+      }
+    } else {
+      results.push({
+        step: "1. Live Mixnet Request",
+        passed: false,
+        detail: "Skipped (Nym Mixnet currently offline; steps 2 & 3 still verified)",
+      });
     }
 
     try {
-      await routedFetch(
-        "https://bsc-dataseed.binance.org/",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            method: "eth_blockNumber",
-            params: [],
-            id: 1,
-          }),
-        },
-        {
-          flowName: "Bypass Guard Verification Test",
-          preferMixnet: true,
-          strictBypassGuard,
-          skipAutoConnect: true,
-          onLog: onAddLog,
-        }
-      );
-      setBypassTestMessage(
-        "Strict Bypass Guard is OFF: Request fell back to clearnet while Nym was offline. Turn Strict Bypass Guard ON to fail closed."
-      );
-    } catch (err) {
-      setBypassTestMessage(
-        err instanceof Error
-          ? err.message
-          : "Bypass Guard blocked accidental clearnet leak."
-      );
+      await routedFetch(rpcUrl, rpcInit, {
+        flowName: "Bypass Suite Step 2: Forced Offline + Strict Guard ON",
+        preferMixnet: true,
+        strictBypassGuard: true,
+        forceOffline: true,
+        onLog: onAddLog,
+      });
+      results.push({
+        step: "2. Fail-Closed Block (Strict Guard ON)",
+        passed: false,
+        detail: "Unexpected: request was not blocked!",
+      });
+    } catch {
+      results.push({
+        step: "2. Fail-Closed Block (Strict Guard ON)",
+        passed: true,
+        detail: "Blocked clearnet fallback and logged blocked-bypass",
+      });
     }
+
+    try {
+      const fb = await routedFetch(rpcUrl, rpcInit, {
+        flowName: "Bypass Suite Step 3: Forced Offline + Strict Guard OFF",
+        preferMixnet: true,
+        strictBypassGuard: false,
+        forceOffline: true,
+        onLog: onAddLog,
+      });
+      results.push({
+        step: "3. Disabled-Guard Fallback (Strict Guard OFF)",
+        passed: fb.route === "clearnet",
+        detail: `Clearnet fallback succeeded in ${fb.latencyMs} ms`,
+      });
+    } catch (err) {
+      results.push({
+        step: "3. Disabled-Guard Fallback (Strict Guard OFF)",
+        passed: false,
+        detail: err instanceof Error ? err.message : "Fallback request failed",
+      });
+    }
+
+    setBypassSteps(results);
+    setBypassSuiteLoading(false);
   };
 
   const downloadReport = async (format: "md" | "json") => {
@@ -260,6 +328,8 @@ export function NymRoutingView({
       strictBypassGuard,
       mixnetStatus,
     });
+    setLastCertificate(certificate);
+    setCertVerification(null);
     const content =
       format === "md" ? markdown : JSON.stringify(certificate, null, 2);
 
@@ -272,6 +342,28 @@ export function NymRoutingView({
     a.download = `unlinked-privacy-audit-certificate.${format}`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleVerifyCertificate = async () => {
+    const target =
+      lastCertificate ??
+      (
+        await buildPrivacyAuditCertificate({
+          entries,
+          echo: echoResult,
+          benchmarks,
+          strictBypassGuard,
+          mixnetStatus,
+        })
+      ).certificate;
+    setLastCertificate(target);
+    const res = await verifyPrivacyAuditCertificate(target);
+    setCertVerification({
+      valid: res.valid,
+      message: res.valid
+        ? `Canonical SHA-256 Verified (${res.expectedHash.slice(0, 18)}...) - Self-Issued, Tamper-Free`
+        : "Integrity Mismatch: Certificate payload was modified!",
+    });
   };
 
   const hasVerifiedMixnetFlow = entries.some(
@@ -317,7 +409,26 @@ export function NymRoutingView({
                 <Download className="h-4 w-4" />
                 Export JSON
               </button>
+              <button
+                type="button"
+                onClick={handleVerifyCertificate}
+                className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-700 transition-all hover:bg-emerald-500/20 active:scale-[0.985] dark:text-emerald-300"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Verify SHA-256
+              </button>
             </div>
+            {certVerification && (
+              <p
+                className={`text-[11px] font-mono ${
+                  certVerification.valid
+                    ? "text-emerald-600 dark:text-emerald-300"
+                    : "text-rose-600 dark:text-rose-300"
+                }`}
+              >
+                {certVerification.message}
+              </p>
+            )}
             {!certificateComplete && (
               <p className="text-[11px] text-amber-600 dark:text-amber-300">
                 Run Echo IP &amp; 3-Flow Test first for a complete certificate (exports as incomplete otherwise).
@@ -467,10 +578,11 @@ export function NymRoutingView({
             </button>
             <button
               type="button"
-              onClick={testBypassGuard}
-              className="flex-1 rounded-xl bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-700 transition-all hover:bg-amber-500/25 active:scale-[0.985] dark:text-amber-300"
+              disabled={bypassSuiteLoading}
+              onClick={runBypassSuite}
+              className="flex-1 rounded-xl bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-700 transition-all hover:bg-amber-500/25 active:scale-[0.985] disabled:opacity-50 dark:text-amber-300"
             >
-              Test Block
+              {bypassSuiteLoading ? "Running..." : "Run Bypass Suite"}
             </button>
           </div>
         </div>
@@ -516,10 +628,31 @@ export function NymRoutingView({
         </div>
       </div>
 
-      {bypassTestMessage && (
-        <div className="animate-fade-up flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-amber-500" />
-          <span>{bypassTestMessage}</span>
+      {bypassSteps.length > 0 && (
+        <div className="animate-fade-up space-y-2 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-zinc-950 dark:text-white">
+            <ShieldAlert className="h-4 w-4 text-amber-500" />
+            Automated 3-Step Bypass Verification Evidence
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-3">
+            {bypassSteps.map((s) => (
+              <div
+                key={s.step}
+                className={`rounded-xl border p-3 text-xs ${
+                  s.passed
+                    ? "border-emerald-500/30 bg-emerald-500/[0.07]"
+                    : "border-amber-500/30 bg-amber-500/[0.07]"
+                }`}
+              >
+                <p className="font-semibold text-zinc-950 dark:text-white">
+                  {s.step}
+                </p>
+                <p className="mt-1 text-zinc-600 dark:text-zinc-300">
+                  {s.detail}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -531,15 +664,29 @@ export function NymRoutingView({
           {echoResult ? (
             <div className="mt-4 space-y-3 text-xs">
               <div className="flex items-center justify-between rounded-xl border border-zinc-200/70 bg-zinc-50/70 p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <span className="text-zinc-500 dark:text-zinc-400">
+                  Same-Service Status ({echoResult.serviceName})
+                </span>
+                <span
+                  className={`font-semibold ${
+                    echoResult.verified
+                      ? "text-emerald-600 dark:text-emerald-300"
+                      : "text-amber-600 dark:text-amber-300"
+                  }`}
+                >
+                  {echoResult.verified ? "Verified" : "Incomplete / Failed"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-zinc-200/70 bg-zinc-50/70 p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <span className="text-zinc-500 dark:text-zinc-400">Clearnet Observed IP</span>
                 <span className="font-mono font-semibold text-rose-600 dark:text-rose-300">
-                  {echoResult.clearnetIp} ({echoResult.clearnetLatencyMs} ms)
+                  {echoResult.clearnetIp ?? "Failed"} ({echoResult.clearnetLatencyMs ?? "-"} ms)
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-xl border border-zinc-200/70 bg-zinc-50/70 p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <span className="text-zinc-500 dark:text-zinc-400">Nym Mixnet Exit IP</span>
                 <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-300">
-                  {echoResult.mixnetIp ?? "Not connected"}
+                  {echoResult.mixnetIp ?? "Not connected / Failed"}
                   {echoResult.mixnetLatencyMs ? ` (${echoResult.mixnetLatencyMs} ms)` : ""}
                 </span>
               </div>

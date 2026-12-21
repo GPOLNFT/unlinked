@@ -2,7 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isAddress } from "viem";
 import { evaluateMigrationPlan } from "../src/lib/anti-leak.ts";
-import { routedFetch } from "../src/lib/nym-router.ts";
+import {
+  buildPrivacyAuditCertificate,
+  canonicalStringify,
+  routedFetch,
+  verifyPrivacyAuditCertificate,
+} from "../src/lib/nym-router.ts";
 import {
   buildCleanUsersGroup,
   claimNullifierOnce,
@@ -50,7 +55,7 @@ test("anti-leak guard blocks direct gas funding, 1-chunk exits, and sub-15m dela
   assert.ok(Math.abs(sum - 1.5) < 0.001, `Split chunks must sum to 1.5, got ${sum}`);
 });
 
-test("nym-router fails closed and logs blocked route when Strict Bypass Guard is ON", async () => {
+test("nym-router fails closed when Strict Bypass Guard is ON and allows clearnet when OFF", async () => {
   const logs = [];
   await assert.rejects(
     () =>
@@ -61,7 +66,7 @@ test("nym-router fails closed and logs blocked route when Strict Bypass Guard is
           flowName: "Test Bypass Guard",
           preferMixnet: true,
           strictBypassGuard: true,
-          skipAutoConnect: true,
+          forceOffline: true,
           onLog: (entry) => logs.push(entry),
         }
       ),
@@ -73,7 +78,62 @@ test("nym-router fails closed and logs blocked route when Strict Bypass Guard is
   assert.equal(logs[0].status, "blocked-bypass");
 });
 
-test("semaphore identity commitment & nullifier derivation reject reuse deterministically", async () => {
+test("canonical Privacy Audit Certificate SHA-256 detects tampering in ledger entries", async () => {
+  assert.equal(
+    canonicalStringify({ b: 1, a: { d: 2, c: 3 } }),
+    '{"a":{"c":3,"d":2},"b":1}'
+  );
+
+  const { certificate } = await buildPrivacyAuditCertificate({
+    entries: [
+      {
+        id: "entry-1",
+        timestamp: "2026-12-21T00:00:00.000Z",
+        flowName: "RPC eth_blockNumber",
+        endpoint: "https://bsc-dataseed.binance.org/",
+        route: "mixnet",
+        latencyMs: 320,
+        status: "ok",
+        note: "Routed via Nym Mixnet",
+      },
+    ],
+    echo: {
+      serviceName: "api.ipify.org (Same-Service Echo)",
+      verified: true,
+      clearnetIp: "203.0.113.1",
+      mixnetIp: "198.51.100.2",
+      clearnetLatencyMs: 120,
+      mixnetLatencyMs: 1800,
+      checkedAt: "2026-12-21T00:00:00.000Z",
+      mixnetNote: "Verified",
+    },
+    benchmarks: [
+      {
+        flowName: "Latest Block Height",
+        method: "eth_blockNumber",
+        clearnetMs: 90,
+        mixnetMs: 410,
+        status: "Both Clearnet & Mixnet Measured",
+      },
+    ],
+    strictBypassGuard: true,
+    mixnetStatus: "connected",
+  });
+
+  assert.equal(certificate.status, "complete");
+  assert.equal(certificate.attestationType, "self-issued-unsigned");
+
+  const validCheck = await verifyPrivacyAuditCertificate(certificate);
+  assert.equal(validCheck.valid, true);
+
+  // Tamper with a single entry latency inside entries[]
+  const tampered = structuredClone(certificate);
+  tampered.entries[0].latencyMs = 999;
+  const tamperedCheck = await verifyPrivacyAuditCertificate(tampered);
+  assert.equal(tamperedCheck.valid, false);
+});
+
+test("semaphore identity commitment & nullifier reuse rejection", async () => {
   const id = createCleanReputationIdentity("random-test-seed-01");
   const group = buildCleanUsersGroup(id.commitment);
   assert.equal(group.size, 5);

@@ -10,7 +10,9 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
     exposureScore: 87,
     riskLevel: "Critical",
     bnbBalance: "48.62",
+    bnbUsdPrice: 600,
     estimatedUsd: 142840,
+    dataCoverage: "Offline Simulated Scenario (Illustrative Preset)",
     txCount: 412,
     isContract: false,
     tokenHoldings: [
@@ -126,7 +128,9 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
     exposureScore: 92,
     riskLevel: "Critical",
     bnbBalance: "1.45",
+    bnbUsdPrice: 600,
     estimatedUsd: 3820,
+    dataCoverage: "Offline Simulated Scenario (Illustrative Preset)",
     txCount: 189,
     isContract: false,
     tokenHoldings: [
@@ -228,7 +232,9 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
     exposureScore: 12,
     riskLevel: "Low",
     bnbBalance: "0.84",
+    bnbUsdPrice: 600,
     estimatedUsd: 504,
+    dataCoverage: "Offline Simulated Scenario (Illustrative Preset)",
     txCount: 3,
     isContract: false,
     tokenHoldings: [

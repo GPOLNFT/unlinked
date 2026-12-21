@@ -2,6 +2,7 @@ import type { LatencyBenchmarkRow, RoutingFlowEntry } from "./types";
 
 export interface EchoComparison {
   serviceName: string;
+  verified: boolean;
   clearnetIp: string | null;
   mixnetIp: string | null;
   clearnetLatencyMs: number | null;
@@ -36,7 +37,6 @@ export async function connectNymMixnet(timeoutMs = 15000): Promise<{
     return { ok: true };
   }
 
-  // Deduplicate concurrent connection attempts (e.g. Promise.all RPC scans)
   if (inFlightConnect) {
     return inFlightConnect;
   }
@@ -94,7 +94,7 @@ export async function disconnectNymMixnet(): Promise<void> {
 /**
  * Executes a fetch request either through Nym Mixnet or Clearnet.
  * Enforces the Bypass Guard: if preferMixnet and strictBypassGuard are true
- * and the tunnel is down or fails, it refuses to silently fall back to clearnet.
+ * and the tunnel is down/offline/forced-offline, it refuses to fall back to clearnet.
  */
 export async function routedFetch(
   url: string,
@@ -104,14 +104,18 @@ export async function routedFetch(
     preferMixnet: boolean;
     strictBypassGuard: boolean;
     skipAutoConnect?: boolean;
+    forceOffline?: boolean;
     onLog?: (entry: RoutingFlowEntry) => void;
   }
 ): Promise<{ response: Response; route: "mixnet" | "clearnet"; latencyMs: number }> {
   const start = performance.now();
 
   if (options.preferMixnet) {
-    if (!cachedMixFetch || mixnetStatus !== "connected") {
-      if (options.skipAutoConnect) {
+    const tunnelReady =
+      !options.forceOffline && cachedMixFetch && mixnetStatus === "connected";
+
+    if (!tunnelReady) {
+      if (options.skipAutoConnect || options.forceOffline) {
         if (options.strictBypassGuard) {
           const latencyMs = Math.round(performance.now() - start);
           options.onLog?.({
@@ -122,7 +126,9 @@ export async function routedFetch(
             route: "blocked",
             latencyMs,
             status: "blocked-bypass",
-            note: "Bypass Guard blocked clearnet fallback while Nym tunnel was offline",
+            note: options.forceOffline
+              ? "Bypass Guard blocked clearnet fallback during simulated tunnel drop"
+              : "Bypass Guard blocked clearnet fallback while Nym tunnel was offline",
           });
           throw new Error(
             "Bypass Guard blocked clearnet fallback: Nym tunnel is offline and Strict Bypass Guard is ON."
@@ -149,7 +155,7 @@ export async function routedFetch(
       }
     }
 
-    if (cachedMixFetch && mixnetStatus === "connected") {
+    if (!options.forceOffline && cachedMixFetch && mixnetStatus === "connected") {
       try {
         const res = await cachedMixFetch(url, init);
         const latencyMs = Math.round(performance.now() - start);
@@ -203,15 +209,47 @@ export async function routedFetch(
 export interface PrivacyAuditCertificate {
   certificateId: string;
   title: string;
+  attestationType: "self-issued-unsigned";
   status: "complete" | "incomplete";
   generatedAt: string;
   strictBypassGuard: boolean;
   mixnetStatus: string;
   clearnetException: string;
-  contentHash: string;
   echoResult: EchoComparison | null;
   benchmarks: LatencyBenchmarkRow[];
   entries: RoutingFlowEntry[];
+  contentHash: string;
+}
+
+/**
+ * Deterministic canonical JSON serialization with sorted object keys at every depth.
+ */
+export function canonicalStringify(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalStringify(item)).join(",")}]`;
+  }
+  const obj = value as Record<string, unknown>;
+  const sortedKeys = Object.keys(obj).sort();
+  const parts = sortedKeys
+    .filter((k) => obj[k] !== undefined)
+    .map((k) => `${JSON.stringify(k)}:${canonicalStringify(obj[k])}`);
+  return `{${parts.join(",")}}`;
+}
+
+async function computeCertificateHash(
+  payload: Omit<PrivacyAuditCertificate, "contentHash">
+): Promise<string> {
+  const canonical = canonicalStringify(payload);
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(canonical)
+  );
+  return `0x${Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")}`;
 }
 
 export async function buildPrivacyAuditCertificate(params: {
@@ -227,37 +265,26 @@ export async function buildPrivacyAuditCertificate(params: {
   const title = "Unlinked - Self-Issued Privacy Audit Certificate";
   const clearnetException =
     "Browser wallet tx broadcast (window.ethereum EIP-1193) uses the user's MetaMask/Rabby RPC provider outside routedFetch. Static Next.js assets load over standard HTTPS.";
-  const isComplete = Boolean(echo && benchmarks.length > 0);
+  const isComplete = Boolean(echo?.verified && benchmarks.length > 0);
 
-  const hashPayload = JSON.stringify({
-    certificateId,
-    generatedAt,
-    strictBypassGuard,
-    mixnetStatus,
-    echo,
-    benchmarks,
-    entriesCount: entries.length,
-  });
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(hashPayload)
-  );
-  const contentHash = `0x${Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("")}`;
-
-  const certificate: PrivacyAuditCertificate = {
+  const unsignedPayload: Omit<PrivacyAuditCertificate, "contentHash"> = {
     certificateId,
     title,
+    attestationType: "self-issued-unsigned",
     status: isComplete ? "complete" : "incomplete",
     generatedAt,
     strictBypassGuard,
     mixnetStatus,
     clearnetException,
-    contentHash,
     echoResult: echo,
     benchmarks,
     entries,
+  };
+
+  const contentHash = await computeCertificateHash(unsignedPayload);
+  const certificate: PrivacyAuditCertificate = {
+    ...unsignedPayload,
+    contentHash,
   };
 
   const mixnetCount = entries.filter((e) => e.route === "mixnet" && e.status === "ok").length;
@@ -268,8 +295,9 @@ export async function buildPrivacyAuditCertificate(params: {
     `# ${title}`,
     "",
     `Certificate ID: ${certificateId}`,
+    "Attestation Type: Self-Issued Report (Not Independently Attested / Unsigned)",
     `Status: ${certificate.status.toUpperCase()}`,
-    `Content Hash (SHA-256): ${contentHash}`,
+    `Content Hash (Canonical SHA-256): ${contentHash}`,
     `Generated: ${generatedAt}`,
     `Strict Bypass Guard: ${strictBypassGuard ? "ENABLED (fails closed if mixnet is offline)" : "DISABLED"}`,
     "",
@@ -281,7 +309,7 @@ export async function buildPrivacyAuditCertificate(params: {
     "",
     "## 2. Source IP Comparison (Same Echo Service)",
     echo
-      ? `- Service: \`${echo.serviceName}\`\n- Clearnet Observed IP: \`${echo.clearnetIp ?? "N/A"}\` (${echo.clearnetLatencyMs ?? "-"} ms)\n- Mixnet Exit IP: \`${echo.mixnetIp ?? "Unavailable"}\` (${echo.mixnetLatencyMs ?? "-"} ms)\n- Note: ${echo.mixnetNote}`
+      ? `- Service: \`${echo.serviceName}\`\n- Verified Same-Service Match: ${echo.verified ? "YES" : "NO (Incomplete/Failed)"}\n- Clearnet Observed IP: \`${echo.clearnetIp ?? "N/A"}\` (${echo.clearnetLatencyMs ?? "-"} ms)\n- Mixnet Exit IP: \`${echo.mixnetIp ?? "Unavailable"}\` (${echo.mixnetLatencyMs ?? "-"} ms)\n- Note: ${echo.mixnetNote}`
       : "- Echo IP comparison has not been run in this session yet.",
     "",
     "## 3. Three-Flow Latency Comparison (BNB Chain RPC)",
@@ -292,16 +320,26 @@ export async function buildPrivacyAuditCertificate(params: {
         `| ${b.flowName} | \`${b.method}\` | ${b.clearnetMs ?? "-"} | ${b.mixnetMs ?? "-"} | ${b.status} |`
     ),
     "",
-    "## 4. Outbound Request Ledger",
+    "## 4. Complete Outbound Request Ledger",
     "| Timestamp | Flow | Route | Latency | Status | Note |",
     "|---|---|---|---:|---|---|",
-    ...entries
-      .slice(0, 40)
-      .map(
-        (e) =>
-          `| ${e.timestamp} | ${e.flowName} | ${e.route} | ${e.latencyMs} ms | ${e.status} | ${e.note} |`
-      ),
+    ...entries.map(
+      (e) =>
+        `| ${e.timestamp} | ${e.flowName} | ${e.route} | ${e.latencyMs} ms | ${e.status} | ${e.note} |`
+    ),
   ];
 
   return { certificate, markdown: lines.join("\n") };
+}
+
+export async function verifyPrivacyAuditCertificate(
+  certificate: PrivacyAuditCertificate
+): Promise<{ valid: boolean; expectedHash: string; actualHash: string }> {
+  const { contentHash, ...unsignedPayload } = certificate;
+  const expectedHash = await computeCertificateHash(unsignedPayload);
+  return {
+    valid: expectedHash === contentHash,
+    expectedHash,
+    actualHash: contentHash,
+  };
 }

@@ -233,6 +233,9 @@ export function ExposureScanner({
                     ? "Live BSC RPC + BscScan"
                     : "Live BSC RPC"}
               </span>
+              <span className="rounded-full border border-zinc-200 bg-zinc-100 px-3 py-1 font-medium text-zinc-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300">
+                {report.network === "bsc-mainnet" ? "BSC Mainnet (56)" : "BSC Testnet (97)"}
+              </span>
               <span
                 className={`rounded-full border px-3 py-1 font-medium ${
                   report.scannedViaMixnet
@@ -244,6 +247,9 @@ export function ExposureScanner({
               </span>
               <span className="font-mono text-zinc-500 dark:text-zinc-400">
                 {report.address}
+              </span>
+              <span className="text-zinc-500 dark:text-zinc-400">
+                | {report.dataCoverage} | {new Date(report.timestamp).toLocaleTimeString()}
               </span>
             </div>
 
@@ -314,10 +320,12 @@ export function ExposureScanner({
                 </div>
               </div>
               <p className="mt-2.5 font-mono text-3xl font-semibold tracking-tight text-zinc-950 tabular-nums dark:text-white">
-                ${report.estimatedUsd.toLocaleString("en-US")}
+                {report.estimatedUsd !== null
+                  ? `$${report.estimatedUsd.toLocaleString("en-US")}`
+                  : "Unavailable"}
               </p>
               <p className="mt-2.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                {report.bnbBalance} BNB | {report.txCount} public txs
+                {report.bnbBalance} BNB | Outbound Nonce: {report.txCount}
               </p>
             </div>
 
@@ -343,7 +351,7 @@ export function ExposureScanner({
             <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-zinc-300 dark:border-white/[0.08] dark:bg-[#111214] dark:hover:border-white/[0.14]">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-                  Timezone Fingerprint
+                  Probabilistic Activity Window
                 </p>
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
                   <Clock className="h-4 w-4" />
@@ -521,6 +529,17 @@ export function ExposureScanner({
             </div>
           </div>
         </>
+      )}
+
+      {!report && !loading && (
+        <section className="rounded-2xl border border-dashed border-zinc-300 bg-white/60 p-8 text-center dark:border-white/[0.1] dark:bg-[#111214]/60">
+          <p className="text-sm font-semibold text-zinc-900 dark:text-white">
+            Ready for Live BNB Chain Exposure Audit
+          </p>
+          <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            Click &quot;Scan Exposure (Live RPC)&quot; above to query real on-chain balances and outbound nonce over Nym Mixnet, or pick an offline Scenario preset to inspect a simulated exposure report.
+          </p>
+        </section>
       )}
     </div>
   );

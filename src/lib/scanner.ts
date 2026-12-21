@@ -167,6 +167,26 @@ function inferTimezoneFromTimestamps(timestamps: number[]) {
   };
 }
 
+async function fetchLiveBnbUsdPrice(options: {
+  preferMixnet: boolean;
+  strictBypassGuard: boolean;
+  onLog?: (entry: RoutingFlowEntry) => void;
+}): Promise<number | null> {
+  try {
+    const { response } = await routedFetch(
+      "https://api.coingecko.com/api/v3/simple/price?ids=binancecoin&vs_currencies=usd",
+      { method: "GET" },
+      { ...options, flowName: "CoinGecko BNB/USD Price" }
+    );
+    if (!response.ok) return null;
+    const data = (await response.json()) as { binancecoin?: { usd?: number } };
+    const price = data.binancecoin?.usd;
+    return typeof price === "number" && Number.isFinite(price) ? price : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function scanBscWallet(params: {
   address: string;
   network: NetworkId;
@@ -186,24 +206,28 @@ export async function scanBscWallet(params: {
   const rpcUrl = RPC_URLS[network];
   const rpcOpts = { preferMixnet, strictBypassGuard, onLog };
 
-  const [balRes, nonceRes, codeRes] = await Promise.all([
+  const [balRes, nonceRes, codeRes, bnbUsdPrice] = await Promise.all([
     jsonRpcCall(rpcUrl, "eth_getBalance", [normalizedAddress, "latest"], {
       ...rpcOpts,
       flowName: "RPC eth_getBalance",
     }),
     jsonRpcCall(rpcUrl, "eth_getTransactionCount", [normalizedAddress, "latest"], {
       ...rpcOpts,
-      flowName: "RPC eth_getTransactionCount",
+      flowName: "RPC eth_getTransactionCount (Nonce)",
     }),
     jsonRpcCall(rpcUrl, "eth_getCode", [normalizedAddress, "latest"], {
       ...rpcOpts,
       flowName: "RPC eth_getCode",
     }),
+    network === "bsc-mainnet"
+      ? fetchLiveBnbUsdPrice(rpcOpts)
+      : Promise.resolve(null),
   ]);
 
   const bnbWei = BigInt(balRes.result || "0x0");
   const bnbFormatted = Number(formatUnits(bnbWei, 18)).toFixed(4);
-  const bnbUsd = Number(bnbFormatted) * 600; // Reference BNB estimate
+  const bnbUsd =
+    bnbUsdPrice !== null ? Math.round(Number(bnbFormatted) * bnbUsdPrice) : null;
   const txCount = Number.parseInt(nonceRes.result || "0x0", 16);
   const isContract = (codeRes.result ?? "0x").length > 2;
 
@@ -212,12 +236,13 @@ export async function scanBscWallet(params: {
       symbol: "BNB",
       name: network === "bsc-testnet" ? "Testnet BNB" : "BNB Native",
       balance: bnbFormatted,
-      usdValue: Math.round(bnbUsd),
+      usdValue: bnbUsd,
       contractAddress: "native",
     },
   ];
 
-  let totalUsd = Math.round(bnbUsd);
+  let totalUsd: number | null = bnbUsd;
+  let stablecoinUsd = 0;
 
   if (network === "bsc-mainnet") {
     const callData = encodeFunctionData({
@@ -247,7 +272,7 @@ export async function scanBscWallet(params: {
       if (check.status === "fulfilled" && check.value.formatted > 0) {
         const { token, formatted } = check.value;
         const usdValue = Math.round(formatted * token.usdPrice);
-        totalUsd += usdValue;
+        stablecoinUsd += usdValue;
         tokenHoldings.unshift({
           symbol: token.symbol,
           name: token.name,
@@ -259,17 +284,22 @@ export async function scanBscWallet(params: {
         });
       }
     }
+    if (totalUsd !== null) {
+      totalUsd += stablecoinUsd;
+    } else if (stablecoinUsd > 0) {
+      totalUsd = stablecoinUsd;
+    }
   }
 
   let dataMode: ExposureReport["dataMode"] = "live-rpc";
+  let dataCoverage =
+    "Live RPC State Only (Current BNB/Stablecoin Balances & Outbound Nonce)";
   const cexLinks: string[] = [];
   let timezoneInference: ExposureReport["timezoneInference"] = {
     likelyRegion:
-      txCount > 25
-        ? "Active public footprint (add optional BscScan key for UTC hours)"
-        : "Minimal activity pattern",
+      "Unavailable (Requires historical tx timestamps; probabilistic only)",
     utcOffset: "N/A",
-    sleepWindowUtc: "Requires tx history key",
+    sleepWindowUtc: "Requires optional BscScan key",
     confidence: "Low" as const,
   };
 
@@ -301,6 +331,7 @@ export async function scanBscWallet(params: {
       };
       if (json.status === "1" && Array.isArray(json.result)) {
         dataMode = "bscscan-live";
+        dataCoverage = `Live RPC + BscScan Historical Index (Last ${json.result.length} txs)`;
         const txs = json.result;
         timezoneInference = inferTimezoneFromTimestamps(
           txs.map((t) => Number.parseInt(t.timeStamp, 10)).filter((n) => !Number.isNaN(n))
@@ -359,41 +390,44 @@ export async function scanBscWallet(params: {
     score += 28;
     factors.push({
       id: "tx-volume",
-      title: `High Public Transaction Trail (${txCount} txs)`,
+      title: `High Outbound Nonce (${txCount} txs)`,
       severity: "high",
       points: 28,
-      summary: "Long transaction history makes behavioral clustering and timing analysis straightforward.",
+      summary:
+        "High outbound EOA nonce (eth_getTransactionCount; excludes inbound transfers) indicates a long public trail.",
     });
   } else if (txCount >= 15) {
     score += 16;
     factors.push({
       id: "tx-volume",
-      title: `Moderate Transaction Trail (${txCount} txs)`,
+      title: `Moderate Outbound Nonce (${txCount} txs)`,
       severity: "medium",
       points: 16,
-      summary: "Enough public transactions to trace frequent counterparties.",
+      summary:
+        "Outbound nonce (eth_getTransactionCount) shows enough activity to inspect frequent counterparties.",
     });
   } else {
     factors.push({
       id: "tx-volume",
-      title: `Low Transaction Trail (${txCount} txs)`,
+      title: `Low Outbound Nonce (${txCount} txs)`,
       severity: "low",
       points: 5,
-      summary: "Limited on-chain history reduces behavioral fingerprinting.",
+      summary:
+        "Low outbound EOA nonce reduces behavioral fingerprinting (note: inbound-only transfers are not counted by nonce).",
     });
     score += 5;
   }
 
-  if (totalUsd >= 10000) {
+  if (totalUsd !== null && totalUsd >= 10000) {
     score += 25;
     factors.push({
       id: "balance",
-      title: `High Public Balance (~$${totalUsd.toLocaleString()})`,
+      title: `High Visible Balance (~$${totalUsd.toLocaleString()})`,
       severity: "critical",
       points: 25,
       summary: "Visible net worth attracts targeted phishing and social engineering.",
     });
-  } else if (totalUsd >= 500) {
+  } else if (totalUsd !== null && totalUsd >= 500) {
     score += 12;
     factors.push({
       id: "balance",
@@ -402,16 +436,26 @@ export async function scanBscWallet(params: {
       points: 12,
       summary: "Public token and BNB balances are readable by anyone given the address.",
     });
+  } else if (totalUsd === null) {
+    factors.push({
+      id: "balance-unavailable",
+      title: "Live USD Valuation Unavailable",
+      severity: "low",
+      points: 0,
+      summary:
+        "BNB/USD price feed was unreachable; native BNB balance is still shown accurately.",
+    });
   }
 
   if (cexLinks.length > 0) {
     score += 30;
     factors.push({
       id: "cex-link",
-      title: `Direct CEX Link (${cexLinks[0]})`,
+      title: `Exchange Hot-Wallet Transfer Link (${cexLinks[0]})`,
       severity: "critical",
       points: 30,
-      summary: "Direct deposits or withdrawals from a KYC exchange tie this address to an off-chain identity.",
+      summary:
+        "Direct transfer link to a known exchange hot wallet. Does not prove wallet owner identity, but narrows off-chain audit trails.",
     });
   }
 
@@ -419,10 +463,10 @@ export async function scanBscWallet(params: {
     score += 12;
     factors.push({
       id: "timezone",
-      title: `Predictable Sleep Window (${timezoneInference.utcOffset})`,
+      title: `Probabilistic Quiet Window (${timezoneInference.utcOffset})`,
       severity: "medium",
       points: 12,
-      summary: `Activity drops consistently between ${timezoneInference.sleepWindowUtc}.`,
+      summary: `Probabilistic activity dip between ${timezoneInference.sleepWindowUtc}. Heuristic only, not physical location.`,
     });
   }
 
@@ -432,11 +476,13 @@ export async function scanBscWallet(params: {
     address: normalizedAddress,
     network,
     dataMode,
+    dataCoverage,
     scannedViaMixnet: balRes.route === "mixnet",
     timestamp: new Date().toISOString(),
     exposureScore: finalScore,
     riskLevel: getRiskLevel(finalScore),
     bnbBalance: bnbFormatted,
+    bnbUsdPrice,
     estimatedUsd: totalUsd,
     txCount,
     isContract,

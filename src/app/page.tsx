@@ -17,7 +17,7 @@ import type { ExposureReport, NetworkId, RoutingFlowEntry } from "@/lib/types";
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("scanner");
   const [network, setNetwork] = useState<NetworkId>("bsc-mainnet");
-  const [report, setReport] = useState<ExposureReport | null>(DEMO_WALLETS.whale);
+  const [report, setReport] = useState<ExposureReport | null>(null);
   const [loading, setLoading] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
 
@@ -39,8 +39,10 @@ export default function HomePage() {
   useEffect(() => {
     const saved = window.localStorage.getItem("unlinked-theme");
     const initial = saved === "light" ? "light" : "dark";
-    setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
+    if (initial !== "dark") {
+      queueMicrotask(() => setTheme(initial));
+    }
 
     // Auto-connect Nym Mixnet on startup so outbound RPC queries are protected by default
     let cancelled = false;

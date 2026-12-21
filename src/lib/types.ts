@@ -8,7 +8,7 @@ export interface TokenHolding {
   symbol: string;
   name: string;
   balance: string;
-  usdValue: number;
+  usdValue: number | null;
   contractAddress: string;
 }
 
@@ -39,7 +39,9 @@ export interface ExposureReport {
   exposureScore: number; // 0 (private) to 100 (fully exposed)
   riskLevel: RiskLevel;
   bnbBalance: string;
-  estimatedUsd: number;
+  bnbUsdPrice: number | null;
+  estimatedUsd: number | null;
+  dataCoverage: string;
   txCount: number;
   isContract: boolean;
   tokenHoldings: TokenHolding[];
