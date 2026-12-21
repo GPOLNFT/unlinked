@@ -11,7 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import {
-  buildRoutingReportMarkdown,
+  buildPrivacyAuditCertificate,
   routedFetch,
   type EchoComparison,
 } from "@/lib/nym-router";
@@ -252,27 +252,16 @@ export function NymRoutingView({
     }
   };
 
-  const downloadReport = (format: "md" | "json") => {
+  const downloadReport = async (format: "md" | "json") => {
+    const { certificate, markdown } = await buildPrivacyAuditCertificate({
+      entries,
+      echo: echoResult,
+      benchmarks,
+      strictBypassGuard,
+      mixnetStatus,
+    });
     const content =
-      format === "md"
-        ? buildRoutingReportMarkdown({
-            entries,
-            echo: echoResult,
-            benchmarks,
-            strictBypassGuard,
-          })
-        : JSON.stringify(
-            {
-              generatedAt: new Date().toISOString(),
-              strictBypassGuard,
-              mixnetStatus,
-              echoResult,
-              benchmarks,
-              entries,
-            },
-            null,
-            2
-          );
+      format === "md" ? markdown : JSON.stringify(certificate, null, 2);
 
     const blob = new Blob([content], {
       type: format === "md" ? "text/markdown" : "application/json",
@@ -285,8 +274,14 @@ export function NymRoutingView({
     URL.revokeObjectURL(url);
   };
 
+  const hasVerifiedMixnetFlow = entries.some(
+    (e) => e.route === "mixnet" && e.status === "ok"
+  );
+  const pipelineConnecting = mixnetEnabled && mixnetStatus === "connecting";
+  const pipelineBlocked =
+    mixnetEnabled && mixnetStatus === "error" && strictBypassGuard;
   const pipelineActive = mixnetEnabled && mixnetStatus === "connected";
-  const pipelineBlocked = mixnetEnabled && mixnetStatus !== "connected" && strictBypassGuard;
+  const certificateComplete = Boolean(echoResult && benchmarks.length > 0);
 
   return (
     <div className="animate-fade-up space-y-8">
@@ -304,23 +299,30 @@ export function NymRoutingView({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => downloadReport("md")}
-              className="flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.985] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-            >
-              <Download className="h-4 w-4" />
-              Export Audit Certificate (.md)
-            </button>
-            <button
-              type="button"
-              onClick={() => downloadReport("json")}
-              className="flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
-            >
-              <Download className="h-4 w-4" />
-              Export JSON
-            </button>
+          <div className="flex flex-col items-start gap-2 lg:items-end">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => downloadReport("md")}
+                className="flex items-center gap-1.5 rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.985] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              >
+                <Download className="h-4 w-4" />
+                Export Audit Certificate (.md)
+              </button>
+              <button
+                type="button"
+                onClick={() => downloadReport("json")}
+                className="flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+              >
+                <Download className="h-4 w-4" />
+                Export JSON
+              </button>
+            </div>
+            {!certificateComplete && (
+              <p className="text-[11px] text-amber-600 dark:text-amber-300">
+                Run Echo IP &amp; 3-Flow Test first for a complete certificate (exports as incomplete otherwise).
+              </p>
+            )}
           </div>
         </div>
 
@@ -332,28 +334,34 @@ export function NymRoutingView({
             </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium ${
-                pipelineActive
-                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                pipelineConnecting
+                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                   : pipelineBlocked
                     ? "bg-rose-500/15 text-rose-700 dark:text-rose-300"
-                    : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                    : pipelineActive
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      : "bg-zinc-200/70 text-zinc-700 dark:bg-white/[0.08] dark:text-zinc-300"
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  pipelineActive
-                    ? "animate-pulse bg-emerald-500"
+                  pipelineConnecting
+                    ? "animate-pulse bg-amber-500"
                     : pipelineBlocked
                       ? "bg-rose-500"
-                      : "bg-amber-500"
+                      : pipelineActive
+                        ? "animate-pulse bg-emerald-500"
+                        : "bg-zinc-400"
                 }`}
               />
-              {pipelineActive
-                ? "Protected via Nym Sphinx Mixnet"
+              {pipelineConnecting
+                ? "Connecting Nym Gateway..."
                 : pipelineBlocked
                   ? "Fail-Closed: Clearnet Blocked"
-                  : mixnetStatus === "connecting"
-                    ? "Connecting Nym Gateway..."
+                  : pipelineActive
+                    ? hasVerifiedMixnetFlow
+                      ? "Protected via Nym Sphinx Mixnet"
+                      : "Tunnel Ready (Run Echo/Scan to Verify)"
                     : "Clearnet Baseline"}
             </span>
           </div>
@@ -363,13 +371,26 @@ export function NymRoutingView({
               { title: "1. Browser Client", sub: "Unlinked dApp" },
               {
                 title: "2. Sphinx Tunnel",
-                sub: pipelineActive ? "Encrypted Hops" : "Standby / Guard",
+                sub: pipelineConnecting
+                  ? "Handshaking..."
+                  : pipelineBlocked
+                    ? "Offline (Blocked)"
+                    : pipelineActive
+                      ? "Encrypted Hops"
+                      : "Bypassed (Clearnet)",
               },
               {
                 title: "3. Nym Exit Node",
                 sub: echoResult?.mixnetIp ?? (pipelineActive ? "Active Exit" : "Offline"),
               },
-              { title: "4. BNB Chain RPC", sub: "Zero Home IP Leak" },
+              {
+                title: "4. BNB Chain RPC",
+                sub: pipelineBlocked
+                  ? "Blocked (No Request)"
+                  : pipelineActive
+                    ? "Zero Home IP Leak"
+                    : "Direct Clearnet",
+              },
             ].map((node, idx) => (
               <div
                 key={node.title}
@@ -405,7 +426,14 @@ export function NymRoutingView({
             {mixnetEnabled ? `Enabled (${mixnetStatus})` : "Disabled (Clearnet)"}
           </p>
           {mixnetError && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-300">{mixnetError}</p>
+            <details className="mt-1.5 text-xs text-rose-600 dark:text-rose-300">
+              <summary className="cursor-pointer font-medium">
+                Nym gateway unreachable (check network/VPN)
+              </summary>
+              <p className="mt-1 break-all font-mono text-[11px] opacity-80">
+                {mixnetError}
+              </p>
+            </details>
           )}
           <button
             type="button"

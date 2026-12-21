@@ -159,6 +159,27 @@ export default function HomePage() {
             loading={loading}
             error={scanError}
             connectedAddress={connectedAddress}
+            mixnetEnabled={mixnetEnabled}
+            mixnetStatus={mixnetStatus}
+            onRetryMixnet={async () => {
+              setMixnetEnabled(true);
+              setMixnetStatus("connecting");
+              setMixnetError(null);
+              const res = await connectNymMixnet();
+              if (res.ok) {
+                setMixnetStatus("connected");
+              } else {
+                setMixnetStatus("error");
+                setMixnetError(res.error ?? "Failed to connect to Nym mixnet gateway");
+              }
+            }}
+            onSwitchToClearnet={async () => {
+              await disconnectNymMixnet();
+              setMixnetEnabled(false);
+              setMixnetStatus("disconnected");
+              setMixnetError(null);
+              setScanError(null);
+            }}
             onConnectWallet={handleConnectWallet}
             onScanAddress={handleScanAddress}
             onLoadDemo={handleLoadDemo}

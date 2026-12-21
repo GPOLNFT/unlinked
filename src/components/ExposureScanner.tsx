@@ -19,6 +19,10 @@ interface ExposureScannerProps {
   loading: boolean;
   error: string | null;
   connectedAddress: string | null;
+  mixnetEnabled: boolean;
+  mixnetStatus: "disconnected" | "connecting" | "connected" | "error";
+  onRetryMixnet: () => void;
+  onSwitchToClearnet: () => void;
   onConnectWallet: () => Promise<string | null>;
   onScanAddress: (address: string) => void;
   onLoadDemo: (key: "whale" | "farmer" | "fresh") => void;
@@ -30,6 +34,10 @@ export function ExposureScanner({
   loading,
   error,
   connectedAddress,
+  mixnetEnabled,
+  mixnetStatus,
+  onRetryMixnet,
+  onSwitchToClearnet,
   onConnectWallet,
   onScanAddress,
   onLoadDemo,
@@ -171,6 +179,33 @@ export function ExposureScanner({
               : "Connect Wallet"}
           </button>
         </form>
+
+        {mixnetEnabled && mixnetStatus === "error" && (
+          <div className="relative mt-4 flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 sm:flex-row sm:items-center sm:justify-between dark:text-amber-200">
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+              <span>
+                Nym Mixnet gateway timed out or could not be reached. Strict Bypass Guard will block RPC scans until you retry Nym or switch to Clearnet.
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={onRetryMixnet}
+                className="rounded-lg bg-amber-500 px-3 py-1.5 font-semibold text-zinc-950 transition-all hover:bg-amber-400 active:scale-[0.98]"
+              >
+                Retry Nym
+              </button>
+              <button
+                type="button"
+                onClick={onSwitchToClearnet}
+                className="rounded-lg border border-amber-500/40 bg-white/70 px-3 py-1.5 font-semibold text-amber-900 transition-all hover:bg-white dark:bg-white/[0.06] dark:text-amber-200 dark:hover:bg-white/[0.12]"
+              >
+                Continue on Clearnet
+              </button>
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="relative mt-4 flex items-center gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">

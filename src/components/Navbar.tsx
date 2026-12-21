@@ -157,7 +157,13 @@ export function Navbar({
                   : "Nym Mixnet: OFF"}
               </span>
               <span className="sm:hidden">
-                {mixnetEnabled ? "Nym ON" : "Nym OFF"}
+                {mixnetEnabled
+                  ? mixnetStatus === "error"
+                    ? "Nym !"
+                    : mixnetStatus === "connecting"
+                      ? "Nym ..."
+                      : "Nym ON"
+                  : "Nym OFF"}
               </span>
             </button>
 

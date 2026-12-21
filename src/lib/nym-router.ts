@@ -200,29 +200,84 @@ export async function routedFetch(
   return { response: res, route: "clearnet", latencyMs };
 }
 
-export function buildRoutingReportMarkdown(params: {
+export interface PrivacyAuditCertificate {
+  certificateId: string;
+  title: string;
+  status: "complete" | "incomplete";
+  generatedAt: string;
+  strictBypassGuard: boolean;
+  mixnetStatus: string;
+  clearnetException: string;
+  contentHash: string;
+  echoResult: EchoComparison | null;
+  benchmarks: LatencyBenchmarkRow[];
+  entries: RoutingFlowEntry[];
+}
+
+export async function buildPrivacyAuditCertificate(params: {
   entries: RoutingFlowEntry[];
   echo: EchoComparison | null;
   benchmarks: LatencyBenchmarkRow[];
   strictBypassGuard: boolean;
-}): string {
-  const { entries, echo, benchmarks, strictBypassGuard } = params;
+  mixnetStatus: string;
+}): Promise<{ certificate: PrivacyAuditCertificate; markdown: string }> {
+  const { entries, echo, benchmarks, strictBypassGuard, mixnetStatus } = params;
+  const certificateId = crypto.randomUUID();
+  const generatedAt = new Date().toISOString();
+  const title = "Unlinked - Self-Issued Privacy Audit Certificate";
+  const clearnetException =
+    "Browser wallet tx broadcast (window.ethereum EIP-1193) uses the user's MetaMask/Rabby RPC provider outside routedFetch. Static Next.js assets load over standard HTTPS.";
+  const isComplete = Boolean(echo && benchmarks.length > 0);
+
+  const hashPayload = JSON.stringify({
+    certificateId,
+    generatedAt,
+    strictBypassGuard,
+    mixnetStatus,
+    echo,
+    benchmarks,
+    entriesCount: entries.length,
+  });
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(hashPayload)
+  );
+  const contentHash = `0x${Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")}`;
+
+  const certificate: PrivacyAuditCertificate = {
+    certificateId,
+    title,
+    status: isComplete ? "complete" : "incomplete",
+    generatedAt,
+    strictBypassGuard,
+    mixnetStatus,
+    clearnetException,
+    contentHash,
+    echoResult: echo,
+    benchmarks,
+    entries,
+  };
+
   const mixnetCount = entries.filter((e) => e.route === "mixnet" && e.status === "ok").length;
   const clearnetCount = entries.filter((e) => e.route === "clearnet").length;
   const blockedCount = entries.filter((e) => e.status === "blocked-bypass").length;
 
   const lines: string[] = [
-    "# Unlinked - Privacy Audit Certificate & Nym Routing Report",
+    `# ${title}`,
     "",
-    `Certificate ID: ${crypto.randomUUID()}`,
-    `Generated: ${new Date().toISOString()}`,
+    `Certificate ID: ${certificateId}`,
+    `Status: ${certificate.status.toUpperCase()}`,
+    `Content Hash (SHA-256): ${contentHash}`,
+    `Generated: ${generatedAt}`,
     `Strict Bypass Guard: ${strictBypassGuard ? "ENABLED (fails closed if mixnet is offline)" : "DISABLED"}`,
     "",
     "## 1. Outbound Flow Coverage & Clearnet Exceptions",
     `- Mixnet-routed requests: ${mixnetCount}`,
     `- Clearnet requests: ${clearnetCount}`,
     `- Bypass attempts blocked: ${blockedCount}`,
-    "- Clearnet Exception (Documented): Browser wallet tx broadcast (`window.ethereum` EIP-1193) uses the user's MetaMask/Rabby RPC provider outside `routedFetch`. Static Next.js assets load over standard HTTPS.",
+    `- Clearnet Exception (Documented): ${clearnetException}`,
     "",
     "## 2. Source IP Comparison (Same Echo Service)",
     echo
@@ -248,5 +303,5 @@ export function buildRoutingReportMarkdown(params: {
       ),
   ];
 
-  return lines.join("\n");
+  return { certificate, markdown: lines.join("\n") };
 }
