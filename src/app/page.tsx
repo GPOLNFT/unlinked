@@ -115,9 +115,7 @@ export default function HomePage() {
   const syncMixnetState = () => {
     const current = getMixnetConnectionStatus();
     setMixnetStatus(current.status);
-    if (current.error) {
-      setMixnetError(current.error);
-    }
+    setMixnetError(current.error);
   };
 
   const handleScanAddress = async (address: string) => {

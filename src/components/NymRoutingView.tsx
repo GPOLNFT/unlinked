@@ -327,6 +327,7 @@ export function NymRoutingView({
     }
 
     setBypassSteps(results);
+    onSyncMixnetStatus();
     setBypassSuiteLoading(false);
   };
 
