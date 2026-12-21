@@ -41,6 +41,11 @@ export function CleanWizard({
   onScanFreshAddress,
   onProceedToSybilProof,
 }: CleanWizardProps) {
+  const isOwnerConnected = Boolean(
+    connectedAddress &&
+      (!report ||
+        connectedAddress.toLowerCase() === report.address.toLowerCase())
+  );
   const sourceAddress =
     connectedAddress ?? report?.address ?? "No source wallet selected yet";
   const [freshAddress, setFreshAddress] = useState(
@@ -102,13 +107,20 @@ export function CleanWizard({
             Step 1: Source &amp; Fresh Destination Wallet
           </h2>
 
-          <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5 text-xs dark:border-white/[0.06] dark:bg-white/[0.02]">
-            <span className="font-medium text-zinc-500 dark:text-zinc-400">
-              Source Wallet (From):{" "}
-            </span>
-            <span className="font-mono font-semibold text-zinc-950 dark:text-white break-all">
-              {sourceAddress}
-            </span>
+          <div className="space-y-2 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5 text-xs dark:border-white/[0.06] dark:bg-white/[0.02]">
+            <div>
+              <span className="font-medium text-zinc-500 dark:text-zinc-400">
+                Source Wallet (From):{" "}
+              </span>
+              <span className="font-mono font-semibold text-zinc-950 dark:text-white break-all">
+                {sourceAddress}
+              </span>
+            </div>
+            {!isOwnerConnected && (
+              <p className="text-amber-700 dark:text-amber-300">
+                Read-Only Planning Mode: You are viewing a third-party or demo address. You can plan splits and preview an AnomaPay PayAddress, but live on-chain transfers are locked until you connect the owner wallet.
+              </p>
+            )}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -264,15 +276,22 @@ export function CleanWizard({
             </div>
           )}
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
+          <label
+            className={`flex items-start gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02] ${
+              isOwnerConnected ? "cursor-pointer" : "cursor-not-allowed opacity-60"
+            }`}
+          >
             <input
               type="checkbox"
+              disabled={!isOwnerConnected}
               checked={txConsentConfirmed}
               onChange={(e) => setTxConsentConfirmed(e.target.checked)}
               className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-500 focus:ring-emerald-500 dark:border-zinc-600 dark:bg-zinc-900"
             />
             <span className="text-xs text-zinc-600 dark:text-zinc-300">
-              I confirm broadcasting Exit #1 from my connected wallet on <strong>BSC Testnet (Chain ID 97)</strong> to the destination address above (optional for live on-chain proof).
+              {isOwnerConnected
+                ? "I confirm broadcasting Exit #1 from my connected wallet on BSC Testnet (Chain ID 97) to the destination address above (optional for live on-chain proof)."
+                : "Connect the owner wallet (via Connect Wallet) to enable live BSC Testnet broadcasting."}
             </span>
           </label>
 
@@ -312,7 +331,7 @@ export function CleanWizard({
 
             <button
               type="button"
-              disabled={!evaluation.safe || !txConsentConfirmed || txSending}
+              disabled={!isOwnerConnected || !evaluation.safe || !txConsentConfirmed || txSending}
               onClick={async () => {
                 setTxError(null);
                 setLiveTx(null);
