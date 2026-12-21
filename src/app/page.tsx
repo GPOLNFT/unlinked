@@ -178,6 +178,7 @@ export default function HomePage() {
               setMixnetEnabled(true);
               setMixnetStatus("connecting");
               setMixnetError(null);
+              setScanError(null);
               const res = await connectNymMixnet();
               if (res.ok) {
                 setMixnetStatus("connected");

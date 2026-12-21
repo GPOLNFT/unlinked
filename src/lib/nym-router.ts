@@ -25,7 +25,7 @@ export function getMixnetConnectionStatus() {
   };
 }
 
-export async function connectNymMixnet(timeoutMs = 15000): Promise<{
+export async function connectNymMixnet(timeoutMs = 25000): Promise<{
   ok: boolean;
   error?: string;
 }> {
@@ -41,17 +41,25 @@ export async function connectNymMixnet(timeoutMs = 15000): Promise<{
     return inFlightConnect;
   }
 
+  const wasError = mixnetStatus === "error";
   mixnetStatus = "connecting";
   lastMixnetError = null;
 
   inFlightConnect = (async () => {
     try {
       const mod = await import("@nymproject/mix-fetch");
+      if (wasError) {
+        try {
+          await mod.disconnectMixTunnel();
+        } catch {
+          // Ignore stale tunnel cleanup errors before retry
+        }
+      }
       let timer: ReturnType<typeof setTimeout> | undefined;
       const setupPromise = mod.createMixFetch();
       const timeoutPromise = new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error("Nym gateway handshake timed out after 15s")),
+          () => reject(new Error("Nym gateway handshake timed out after 25s")),
           timeoutMs
         );
       });
