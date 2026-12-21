@@ -523,7 +523,14 @@ export function NymRoutingView({
             )}
             {!certificateComplete && (
               <p className="text-[11px] text-amber-600 dark:text-amber-300">
-                Run Echo IP &amp; 3-Flow Test first for a complete certificate (exports as incomplete otherwise).
+                {echoResult || benchmarks.length > 0
+                  ? "Checks ran, but Nym Mixnet was offline. Certificate exports as incomplete until Nym verifies."
+                  : "Click Run All Verification Checks first to populate your certificate."}
+              </p>
+            )}
+            {certificateComplete && (
+              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-300">
+                Complete Audit Certificate ready to export and verify.
               </p>
             )}
           </div>
@@ -615,6 +622,34 @@ export function NymRoutingView({
             ))}
           </div>
         </div>
+        {(echoResult || benchmarks.length > 0 || bypassSteps.length > 0) && (
+          <div className="mt-4 grid gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.05] p-4 text-xs sm:grid-cols-3">
+            <div>
+              <span className="text-zinc-500 dark:text-zinc-400">Echo IP Result: </span>
+              <span className="font-mono font-semibold text-zinc-950 dark:text-white">
+                {echoResult
+                  ? `${echoResult.clearnetIp ?? "-"} vs ${echoResult.mixnetIp ?? "Offline"}`
+                  : "Not run"}
+              </span>
+            </div>
+            <div>
+              <span className="text-zinc-500 dark:text-zinc-400">3-Flow Benchmark: </span>
+              <span className="font-mono font-semibold text-zinc-950 dark:text-white">
+                {benchmarks.length > 0
+                  ? `${benchmarks.filter((b) => b.clearnetMs !== null).length}/3 Clearnet · ${benchmarks.filter((b) => b.mixnetMs !== null).length}/3 Mixnet`
+                  : "Not run"}
+              </span>
+            </div>
+            <div>
+              <span className="text-zinc-500 dark:text-zinc-400">Bypass Suite: </span>
+              <span className="font-mono font-semibold text-zinc-950 dark:text-white">
+                {bypassSteps.length > 0
+                  ? `${bypassSteps.filter((s) => s.passed).length}/${bypassSteps.length} Passed (Details below ↓)`
+                  : "Not run"}
+              </span>
+            </div>
+          </div>
+        )}
       </section>
 
       <div className="grid gap-5 md:grid-cols-3">
