@@ -470,6 +470,45 @@ export function ExposureScanner({
                   </defs>
                   <rect width="420" height="230" fill="url(#dotGrid)" rx="8" />
 
+                  {report.linkedWallets.length === 1 &&
+                    report.dataMode === "live-rpc" &&
+                    [
+                      { x: 75, y: 55, label: "CEX Trail (Key Needed)" },
+                      { x: 345, y: 55, label: "Funder (Key Needed)" },
+                      { x: 75, y: 180, label: "Peers (Key Needed)" },
+                    ].map((ghost) => (
+                      <g key={ghost.label} opacity="0.45">
+                        <line
+                          x1={210}
+                          y1={115}
+                          x2={ghost.x}
+                          y2={ghost.y}
+                          stroke="#71717a"
+                          strokeWidth="1.25"
+                          strokeDasharray="3 4"
+                        />
+                        <circle
+                          cx={ghost.x}
+                          cy={ghost.y}
+                          r={17}
+                          className="fill-white dark:fill-[#111214]"
+                          stroke="#71717a"
+                          strokeWidth="1.5"
+                          strokeDasharray="3 3"
+                        />
+                        <text
+                          x={ghost.x}
+                          y={ghost.y + 30}
+                          textAnchor="middle"
+                          className="fill-zinc-500 dark:fill-zinc-400"
+                          fontSize="9.5"
+                          fontWeight="500"
+                        >
+                          {ghost.label}
+                        </text>
+                      </g>
+                    ))}
+
                   {report.linkedWallets.slice(1).map((node, idx) => {
                     const positions = [
                       { x: 75, y: 55 },
@@ -555,6 +594,21 @@ export function ExposureScanner({
                       </span>
                     </div>
                   ))}
+                  {report.linkedWallets.length === 1 &&
+                    report.dataMode === "live-rpc" && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                        <span className="text-zinc-500 dark:text-zinc-400">
+                          RPC alone only reads current state. Map historical counterparties:
+                        </span>
+                        <button
+                          type="button"
+                          onClick={onOpenSettings}
+                          className="font-semibold text-amber-600 underline hover:text-amber-500 dark:text-amber-400"
+                        >
+                          Add free BscScan key in Settings
+                        </button>
+                      </div>
+                    )}
                 </div>
               </div>
             </div>
