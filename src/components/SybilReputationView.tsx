@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import {
   buildCleanUsersGroup,
+  claimNullifierOnce,
   createCleanReputationIdentity,
   deriveNullifierHash,
   type ReputationClaimState,
@@ -54,14 +55,15 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
     const group = buildCleanUsersGroup(commitment);
     const nullifierHash = await deriveNullifierHash(commitment, "bnb-clean-human-v1");
 
-    if (usedNullifiers.includes(nullifierHash)) {
+    const claim = claimNullifierOnce(usedNullifiers, nullifierHash);
+    if (!claim.accepted) {
       setErrorMsg(
-        `NullifierAlreadyUsed: This person already claimed a Clean Reputation Proof (${nullifierHash.slice(0, 14)}...). Second claim rejected.`
+        `NullifierAlreadyUsed: This identity already claimed a prototype receipt (${nullifierHash.slice(0, 14)}...). Second claim rejected.`
       );
       return;
     }
 
-    setUsedNullifiers((prev) => [...prev, nullifierHash]);
+    setUsedNullifiers(claim.nextUsed);
     setClaimState({
       commitment,
       nullifierHash,
@@ -78,20 +80,20 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
     <div className="animate-fade-up space-y-8">
       <section className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-[#111214] sm:p-9">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-600 dark:text-amber-400">
-          Bonus Advantage: Privacy Without Losing Airdrop Eligibility
+          Bonus Prototype: Local Semaphore v4 Identity &amp; Nullifier Registry
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
-          Prove your fresh wallet belongs to a real human, without revealing your old wallet.
+          Test single-use human identity commitments without linking your old wallet.
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-          Moving to a fresh private wallet makes you look like a bot. Powered by Semaphore v4 zero-knowledge identities, Unlinked lets clean users carry a single-use &quot;Not a Sybil&quot; proof to their fresh address.
+          Prototype demonstrating how Semaphore v4 identity commitments and Merkle groups can prevent duplicate claims in a local nullifier registry (no on-chain Groth16 verifier deployed in this version).
         </p>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-5 rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
           <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
-            Generate &amp; Claim Single-Use Proof
+            Generate &amp; Test Single-Use Identity Prototype
           </h2>
 
           <div className="rounded-xl border border-zinc-200/70 bg-zinc-50/70 p-4 text-xs dark:border-white/[0.06] dark:bg-white/[0.02]">

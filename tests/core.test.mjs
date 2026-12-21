@@ -5,6 +5,7 @@ import { evaluateMigrationPlan } from "../src/lib/anti-leak.ts";
 import { routedFetch } from "../src/lib/nym-router.ts";
 import {
   buildCleanUsersGroup,
+  claimNullifierOnce,
   createCleanReputationIdentity,
   deriveNullifierHash,
 } from "../src/lib/sybil-proof.ts";
@@ -80,4 +81,12 @@ test("semaphore identity commitment & nullifier derivation reject reuse determin
   const n1 = await deriveNullifierHash(id.commitment, "bnb-clean-human-v1");
   const n2 = await deriveNullifierHash(id.commitment, "bnb-clean-human-v1");
   assert.equal(n1, n2);
+
+  const first = claimNullifierOnce([], n1);
+  assert.equal(first.accepted, true);
+  assert.equal(first.nextUsed.length, 1);
+
+  const second = claimNullifierOnce(first.nextUsed, n2);
+  assert.equal(second.accepted, false);
+  assert.equal(second.nextUsed.length, 1);
 });

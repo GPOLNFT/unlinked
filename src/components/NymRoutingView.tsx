@@ -571,7 +571,7 @@ export function NymRoutingView({
             Live Outbound Flow Ledger ({entries.length})
           </h2>
           <span className="text-xs text-zinc-500 dark:text-zinc-400">
-            Every RPC &amp; API call is logged as Mixnet or Clearnet
+            Every RPC &amp; API call is logged as Mixnet, Clearnet, or Blocked
           </span>
         </div>
 

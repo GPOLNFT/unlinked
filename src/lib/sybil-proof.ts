@@ -53,3 +53,13 @@ export async function deriveNullifierHash(
     .join("");
   return `0x${hex}`;
 }
+
+export function claimNullifierOnce(
+  usedNullifiers: string[],
+  nullifierHash: string
+): { accepted: boolean; nextUsed: string[] } {
+  if (usedNullifiers.includes(nullifierHash)) {
+    return { accepted: false, nextUsed: usedNullifiers };
+  }
+  return { accepted: true, nextUsed: [...usedNullifiers, nullifierHash] };
+}
