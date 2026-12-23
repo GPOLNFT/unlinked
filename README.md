@@ -4,12 +4,13 @@
 Unlinked is a verifiable privacy control center for BNB Chain that detects wallet exposure, routes outbound RPC and explorer traffic through the Nym Mixnet, verifies protection with live network tests, and exports an auditable Privacy Audit Certificate.
 
 - **Detect:** Exposure Scanner (`eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, BEP-20 `balanceOf`)
-- **Protect:** Nym Mixnet (`@nymproject/mix-fetch`) + fail-closed Strict Bypass Guard
+- **Protect:** Nym Mixnet (`@nymproject/mix-fetch`) with Smart Fallback default and optional fail-closed Strict Bypass Guard
 - **Verify:** Same-service Echo IP comparison + 3-flow BNB Chain RPC benchmark
 - **Prove:** Exportable **Privacy Audit Certificate** (`.md` / `.json`)
 
 Live Demo: https://unlinked-bnb.vercel.app/
 GitHub Repository: https://github.com/GPOLNFT/unlinked
+User Guide & Tool Map: [USER_GUIDE.md](./USER_GUIDE.md) (Plain-English walkthrough of every tab, card, badge, and button)
 
 ---
 
@@ -20,7 +21,7 @@ Every time a BNB Chain wallet queries a public RPC node or block explorer, the n
 Unlinked solves this in a unified 4-step workflow:
 1. **Exposure Scanner (`01`):** Queries BNB Chain RPC (`eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, BEP-20 `balanceOf`) over Nym Mixnet and computes an Exposure Score (`0-100`), linked wallet graph, and optional CEX/timezone heuristics.
 2. **Clean & Unlink (`02`):** Guides migration with an **Anti-Leak Guard** (blocking direct gas funding, single-chunk 1:1 amounts, and sub-15-minute timing), generates a cryptographic **AnomaPay Shielded Keyring & PayAddress Preview** (`@anomaorg/anoma-app-sdk`), and supports real BSC Testnet broadcasts via EIP-1193 (`MetaMask`/`Rabby`).
-3. **Nym Routing & Bypass Guard (`03`):** Routes RPC and API calls through `@nymproject/mix-fetch` with a fail-closed **Strict Bypass Guard**, runs same-service Echo IP comparisons (`api.ipify.org`), benchmarks 3 real BNB Chain RPC flows, and exports a Markdown/JSON Routing Report.
+3. **Nym Routing & Bypass Guard (`03`):** Routes RPC and API calls through `@nymproject/mix-fetch` (with Smart Fallback by default and an optional fail-closed **Strict Bypass Guard**), runs same-service Echo IP comparisons (`api.ipify.org`), benchmarks 3 real BNB Chain RPC flows, and exports a Markdown/JSON Privacy Audit Certificate.
 4. **Sybil Reputation Prototype (`04`):** Demonstrates single-use human identity commitments using `@semaphore-protocol/core` v4.
 
 ---

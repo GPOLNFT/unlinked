@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, HelpCircle, Rocket, X } from "lucide-react";
+import { BookOpen, Compass, HelpCircle, Rocket, X } from "lucide-react";
 
 interface HowToUseModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-type ModalSection = "guide" | "methodology" | "faq";
+type ModalSection = "guide" | "toolmap" | "methodology" | "faq";
 
 export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
   const [section, setSection] = useState<ModalSection>("guide");
@@ -19,7 +19,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="How to Use Unlinked & Methodology"
+      aria-label="Unlinked User Guide, Tool Map & Methodology"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-md dark:bg-black/75"
     >
       <div className="animate-modal-in flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-white/[0.08] dark:bg-[#111214]">
@@ -27,10 +27,10 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
         <div className="flex items-center justify-between border-b border-zinc-200/80 px-6 py-4 dark:border-white/[0.07]">
           <div>
             <h2 className="text-lg font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
-              Guide, Methodology &amp; Roadmap
+              User Guide &amp; Tool Map
             </h2>
             <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-              Everything Unlinked does, explained in plain English.
+              Plain-English walkthrough of every tab, button, and badge in Unlinked.
             </p>
           </div>
           <button
@@ -45,7 +45,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
 
         {/* Sub-navigation */}
         <div className="border-b border-zinc-200/80 px-6 py-2.5 dark:border-white/[0.07]">
-          <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-zinc-100 p-1 dark:bg-white/[0.04]">
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-zinc-100 p-1 sm:grid-cols-4 dark:bg-white/[0.04]">
             <button
               type="button"
               onClick={() => setSection("guide")}
@@ -56,7 +56,19 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
               }`}
             >
               <HelpCircle className="h-3.5 w-3.5" />
-              How to Use
+              Quick Start
+            </button>
+            <button
+              type="button"
+              onClick={() => setSection("toolmap")}
+              className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all ${
+                section === "toolmap"
+                  ? "bg-white text-zinc-950 shadow-xs dark:bg-white/[0.1] dark:text-white"
+                  : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+              }`}
+            >
+              <Compass className="h-3.5 w-3.5" />
+              Tool Map
             </button>
             <button
               type="button"
@@ -80,7 +92,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
               }`}
             >
               <Rocket className="h-3.5 w-3.5" />
-              FAQ &amp; What&apos;s Next
+              FAQ &amp; Next
             </button>
           </div>
         </div>
@@ -89,57 +101,115 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
         <div className="overflow-y-auto px-6 py-5 text-sm text-zinc-600 dark:text-zinc-300">
           {section === "guide" && (
             <div className="space-y-3">
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4 text-xs leading-relaxed text-emerald-900 dark:text-emerald-200">
+                <strong>Safe &amp; Read-Only:</strong> Unlinked is not a wallet and never asks for your seed phrase or private key. Pasting a public address is safe, and Connect Wallet only reads your address. Only the optional BSC Testnet demo button in Tab 02 asks for a test-token signature.
+              </div>
+
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  Step 1: Exposure Scanner
+                  Step 1: Exposure Scanner (Tab 01)
                 </p>
                 <p className="mt-1 text-xs leading-relaxed">
-                  Paste any BNB Chain address or click Connect Wallet (read-only). Click Scan Exposure to see your visible balance, outbound transaction count, and exposure score.
+                  Paste any BNB Chain address or click Connect Wallet, then click Scan Exposure (Live RPC). If Nym Mixnet is slow on your network (~10s), Smart Fallback finishes the scan over clearnet, or you can click Scan on Clearnet Now. Review your Exposure Score (visibility, not a security flaw), Visible Net Worth, and What a Stranger Can Learn.
                 </p>
               </div>
 
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  Step 2: Clean &amp; Unlink
+                  Step 2: Clean &amp; Unlink (Tab 02)
                 </p>
                 <p className="mt-1 text-xs leading-relaxed">
-                  Plan a safer move to a fresh wallet. The Anti-Leak Guard warns you before you make common mistakes like sending identical amounts or funding gas directly from your old wallet, and lets you generate an AnomaPay shielded PayAddress.
+                  Plan a safer move to a fresh wallet. Configure uneven split chunks (3+ recommended), delays (15+ minutes), and keep old-wallet gas funding unchecked until Anti-Leak Guard Passed turns green. You can also preview an AnomaPay shielded PayAddress or test a single BSC Testnet exit.
                 </p>
               </div>
 
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  Step 3: Nym Routing &amp; Audit Certificate
+                  Step 3: Nym Routing &amp; Audit Certificate (Tab 03)
                 </p>
                 <p className="mt-1 text-xs leading-relaxed">
-                  Click Run All Verification Checks to compare your clearnet IP vs. Nym Mixnet exit IP, benchmark 3 live BNB Chain RPC calls, test the fail-closed Bypass Guard, and export a tamper-evident Privacy Audit Certificate.
+                  Click Run All Verification Checks to run Echo IP, 3-Flow RPC latency, and the 3-Step Bypass Suite. Export your SHA-256 Privacy Audit Certificate (.md or .json) and optionally anchor its hash on BSC Testnet (AuditRegistry.sol).
                 </p>
               </div>
 
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  Step 4: Sybil Proof (Bonus)
+                  Step 4: Sybil Proof Prototype (Tab 04)
                 </p>
                 <p className="mt-1 text-xs leading-relaxed">
-                  Fresh private wallets often look like bots to airdrops. Test how a single-use Semaphore identity commitment prevents duplicate claims without linking back to your old address.
+                  Bonus prototype showing how a fresh wallet can prove unique human eligibility with a single-use Semaphore v4 nullifier without linking back to an old address.
                 </p>
               </div>
 
               <div className="border-t border-zinc-200/80 pt-4 dark:border-white/[0.07]">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Data Source Badges
+                  Data Source &amp; Route Badges
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2 text-xs">
                   <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-700 dark:text-emerald-300">
-                    Live BSC RPC: Real-time blockchain node query
+                    Live BSC RPC: Real-time node query
                   </span>
                   <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-sky-700 dark:text-sky-300">
-                    Simulated Scenario: Offline illustrative preset
+                    Simulated Scenario: Offline preset
                   </span>
                   <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-amber-700 dark:text-amber-300">
-                    Nym Mixnet: Routed via Sphinx packets
+                    Nym Mixnet: Sphinx tunnel routing
                   </span>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {section === "toolmap" && (
+            <div className="space-y-3 text-xs leading-relaxed">
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <p className="font-semibold text-zinc-950 dark:text-white">
+                  Top Bar Controls
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  <li><strong>Unlinked Logo:</strong> Returns to Tab 01 from anywhere.</li>
+                  <li><strong>Network Selector:</strong> Switch between BSC Mainnet (56) and BSC Testnet (97).</li>
+                  <li><strong>Nym Mixnet Badge:</strong> Toggles Mixnet routing (10-25s handshake; falls back to Offline if blocked by your ISP).</li>
+                  <li><strong>Gear Icon (Settings):</strong> Add an optional free BscScan API key to unlock exchange links, cluster graph, and activity window.</li>
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <p className="font-semibold text-zinc-950 dark:text-white">
+                  Tab 01: Exposure Scanner Cards
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  <li><strong>Exposure Score (0-100):</strong> How visible your public trail is (0-24 Low, 25-49 Moderate, 50-74 High, 75+ Critical).</li>
+                  <li><strong>Visible Net Worth:</strong> Native BNB plus USDT, USDC, and FDUSD balances. Shows Unavailable if price feed is unreachable.</li>
+                  <li><strong>Exchange (KYC) Links &amp; Activity Window:</strong> Require an optional BscScan key; otherwise show Optional History Trace.</li>
+                  <li><strong>Scenario Buttons:</strong> Offline sample presets for quick exploration, never your live wallet.</li>
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <p className="font-semibold text-zinc-950 dark:text-white">
+                  Tab 02: Clean &amp; Unlink Controls
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  <li><strong>Generate Fresh Wallet:</strong> Creates a new keypair locally in your browser (save the key once shown).</li>
+                  <li><strong>Auto-Fix All Leaks:</strong> Sets 3+ uneven chunks, 30m+ delays, and disables old-wallet gas funding.</li>
+                  <li><strong>AnomaPay Shielded Exit:</strong> Local PayAddress derivation preview (no live relayer settlement yet).</li>
+                  <li><strong>Send Live BSC Testnet Tx:</strong> Test-only tBNB transfer on Chain 97 when owner wallet is connected.</li>
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <p className="font-semibold text-zinc-950 dark:text-white">
+                  Tab 03 &amp; Tab 04: Verification, Anchoring &amp; Sybil
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  <li><strong>Strict Bypass Guard:</strong> Default is Smart Fallback; turn ON for Fail-Closed IP protection.</li>
+                  <li><strong>Echo &amp; 3-Flow Benchmark:</strong> If Nym is offline, Mixnet shows &quot;-&quot; and Clearnet Fallback Only (never faked).</li>
+                  <li><strong>Summary Strip:</strong> Green when fully verified; Amber when Nym is offline/partial (exports as incomplete).</li>
+                  <li><strong>Verify Last JSON / Uploaded .json:</strong> Checks canonical SHA-256 integrity against tampering.</li>
+                  <li><strong>Anchor Certificate (Chain 97):</strong> Optional BSC Testnet deploy and hash anchoring via AuditRegistry.sol.</li>
+                  <li><strong>Sybil Proof (Tab 04):</strong> Local Semaphore v4 nullifier prototype (no on-chain verifier deployed yet).</li>
+                </ul>
               </div>
             </div>
           )}
@@ -198,35 +268,58 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
                     No. Only the wallet owner holding the private key in MetaMask or Rabby can sign transactions. Scanning any third-party address automatically switches Clean &amp; Unlink into Read-Only Planning Mode.
                   </p>
                 </div>
-
                 <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
                   <p className="font-semibold text-zinc-950 dark:text-white">
-                    What is the optional History Key in Settings?
+                    Why do Exchange Links and Activity Window show Optional History Trace?
                   </p>
                   <p className="mt-1">
-                    Standard BNB Chain RPC nodes only show your current balance and outbound nonce. Adding a free BscScan API key lets Unlinked read past transfers to map neighbor wallets, exchange trails, and probabilistic active hours.
+                    Live BNB Chain RPC nodes only store current balances and nonce, not full historical transaction lists. Adding a free BscScan / Etherscan v2 API key in Settings unlocks full historical clustering and exchange link checks.
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2.5 border-t border-zinc-200/80 pt-4 dark:border-white/[0.07]">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                  What&apos;s Next (Roadmap)
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  What&apos;s Next on the Roadmap
                 </p>
-                <ul className="space-y-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.05] p-4">
-                  <li>
-                    <strong>Full AnomaPay Shielded Relayer Settlement:</strong> Connect the generated AnomaPay PayAddress directly to live Anoma relayer settlement for end-to-end shielded withdrawals.
-                  </li>
-                  <li>
-                    <strong>Multichain Wallet Hygiene:</strong> Expand from BNB Chain to Ethereum, Arbitrum, Base, and Optimism, combining token approval revokes with exposure audits.
-                  </li>
-                  <li>
-                    <strong>On-Chain Semaphore ZK Verifier:</strong> Deploy the Semaphore v4 verifier contract on BNB Chain so fresh wallets can prove unique human reputation directly on-chain.
-                  </li>
-                </ul>
+                <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.05] p-3.5">
+                  <p className="font-semibold text-sky-700 dark:text-sky-300">
+                    Full AnomaPay Shielded Relayer Settlement
+                  </p>
+                  <p className="mt-1">
+                    Connect the generated PayAddress directly to live Anoma relayer infrastructure for automated, zero-link cross-wallet transfers.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-3.5">
+                  <p className="font-semibold text-emerald-700 dark:text-emerald-300">
+                    Multichain Wallet Hygiene &amp; Sybil Revoke
+                  </p>
+                  <p className="mt-1">
+                    Expand beyond BNB Chain to Arbitrum, Base, Optimism, and Ethereum, combining exposure audits, token approval revokes, and guided clean migrations.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-3.5">
+                  <p className="font-semibold text-amber-700 dark:text-amber-300">
+                    On-Chain Semaphore v4 ZK Verifier
+                  </p>
+                  <p className="mt-1">
+                    Deploy an on-chain Semaphore verifier contract so fresh private wallets can prove unique human reputation without revealing their previous address.
+                  </p>
+                </div>
               </div>
             </div>
           )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex justify-end border-t border-zinc-200/80 px-6 py-3.5 dark:border-white/[0.07]">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl bg-zinc-950 px-5 py-2 text-xs font-semibold text-white transition-all hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+          >
+            Got it, start using Unlinked
+          </button>
         </div>
       </div>
     </div>
