@@ -193,7 +193,9 @@ export function NymRoutingView({
           mixnetLatencyMs = latencyMs;
           mixnetNote =
             clearIp && mixnetIp
-              ? "Verified: Same echo service (api.ipify.org) observed different exit IP over Nym Mixnet."
+              ? clearIp !== mixnetIp
+                ? "Verified: Same echo service (api.ipify.org) observed different exit IP over Nym Mixnet."
+                : "Unverified: Mixnet leg returned the exact same IP as clearnet."
               : "Incomplete: Mixnet leg responded, but both legs must succeed on the same service to verify.";
         } catch (err) {
           mixnetNote =
@@ -203,7 +205,7 @@ export function NymRoutingView({
         }
       }
 
-      const verified = Boolean(clearIp && mixnetIp);
+      const verified = Boolean(clearIp && mixnetIp && clearIp !== mixnetIp);
       setEchoResult({
         serviceName,
         verified,
@@ -366,14 +368,14 @@ export function NymRoutingView({
         forceOffline: true,
         onLog: onAddLog,
       });
-      results.push({
-        step: "2. Fail-Closed Block (Strict Guard ON)",
+        results.push({
+        step: "2. Fail-Closed Block (Simulated Disconnect, Guard ON)",
         passed: false,
         detail: "Unexpected: request was not blocked!",
       });
     } catch {
       results.push({
-        step: "2. Fail-Closed Block (Strict Guard ON)",
+        step: "2. Fail-Closed Block (Simulated Disconnect, Guard ON)",
         passed: true,
         detail: "Blocked clearnet fallback and logged blocked-bypass",
       });
@@ -735,7 +737,11 @@ export function NymRoutingView({
               bypassSteps.every((s) => s.passed)
             ) && (
               <p className="sm:col-span-3 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete.
+                {bypassSteps.length === 0
+                  ? "Bypass Suite not run yet. Run Bypass Suite or Run All Verification Checks to complete evidence."
+                  : !certificateComplete
+                    ? "Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete."
+                    : "One or more verification checks did not pass. Review Bypass Evidence details below."}
               </p>
             )}
           </div>

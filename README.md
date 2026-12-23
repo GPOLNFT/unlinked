@@ -23,8 +23,8 @@ User Guide & Tool Map: [USER_GUIDE.md](./USER_GUIDE.md) (Plain-English walkthrou
 
 | Module | Verification Level | Scope Notes |
 |---|---|---|
-| Exposure Scanner & Multi-RPC Failover | **Live Verified** | Queries BSC Mainnet/Testnet RPCs and live BNB/USD price feed; optional BscScan key unlocks historical clustering |
-| Nym Mixnet Tunnel, Bypass Guard & SHA-256 Cert | **Live Verified** | Real `@nymproject/mix-fetch` tunnel, fail-closed Bypass Guard, same-service Echo IP, canonical SHA-256 verification |
+| Exposure Scanner & Multi-RPC Failover | **Live Verified** | Verified via live BSC Mainnet/Testnet RPCs, live CoinGecko price feed, and headless Chromium checks; optional BscScan key unlocks historical clustering |
+| Nym Mixnet Tunnel, Bypass Guard & SHA-256 Cert | **Live Verified** | Verified via `@nymproject/mix-fetch`, same-service Echo IP (`clearIp !== mixnetIp`), simulated disconnect Bypass Suite, and canonical SHA-256 verification |
 | `AuditRegistry.sol` (Chain ID 97) | **Code & Unit Tested** | Compiled with `solc` 0.9.0 with 1-click deploy/anchor UI; requires user MetaMask + tBNB on BSC Testnet |
 | Clean & Unlink + AnomaPay Keyring | **Plan & Local Keyring** | Generates real cryptographic `PayAddress` (`@anomaorg/anoma-app-sdk`); mainnet settlement is not automated |
 | Sybil Proof (`@semaphore-protocol/core` v4) | **Local Prototype** | Real identity commitment, Merkle root, and nullifier check; no on-chain Groth16 verifier deployed yet |

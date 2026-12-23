@@ -63,6 +63,16 @@ test("isCertificateComplete returns false when echo.verified is false", () => {
   );
 });
 
+test("isCertificateComplete returns false when Echo returns identical clearnet and mixnet IP", () => {
+  assert.equal(
+    isCertificateComplete(
+      { ...VALID_ECHO, mixnetIp: VALID_ECHO.clearnetIp, verified: false },
+      VALID_BENCHMARKS
+    ),
+    false
+  );
+});
+
 test("isCertificateComplete returns false when benchmarks array is empty", () => {
   assert.equal(isCertificateComplete(VALID_ECHO, []), false);
 });
