@@ -228,6 +228,7 @@ export function NymRoutingView({
     for (const flow of BENCHMARK_FLOWS) {
       let clearnetMs: number | null = null;
       let mixnetMs: number | null = null;
+      let mixnetVerified = false;
       let status = "Clearnet OK";
 
       try {
@@ -279,16 +280,19 @@ export function NymRoutingView({
           );
           if (mRes.route === "mixnet") {
             mixnetMs = mRes.latencyMs;
+            mixnetVerified = true;
             status =
               clearnetMs !== null
                 ? "Both Clearnet & Mixnet Measured"
                 : "Mixnet Measured (Clearnet Failed)";
           } else {
             mixnetMs = null;
+            mixnetVerified = false;
             status = "Clearnet Fallback Only (Mixnet Offline)";
           }
         } catch {
           mixnetMs = null;
+          mixnetVerified = false;
           status = "Mixnet offline / blocked by guard";
         }
       } else {
@@ -300,6 +304,7 @@ export function NymRoutingView({
         method: flow.method,
         clearnetMs,
         mixnetMs,
+        mixnetVerified,
         status,
       });
     }
@@ -724,6 +729,15 @@ export function NymRoutingView({
                   : "Not run"}
               </span>
             </div>
+            {!(
+              certificateComplete &&
+              bypassSteps.length > 0 &&
+              bypassSteps.every((s) => s.passed)
+            ) && (
+              <p className="sm:col-span-3 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete.
+              </p>
+            )}
           </div>
         )}
       </section>
@@ -1024,8 +1038,28 @@ export function NymRoutingView({
         </div>
       </div>
 
-      {/* On-Chain BSC Testnet Certificate Anchoring (AuditRegistry.sol) */}
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
+      {/* Advanced: On-Chain BSC Testnet Anchor & Empirical RPC Benchmark */}
+      <details className="group rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+          <div>
+            <p className="text-sm font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
+              Advanced: BSC Testnet Certificate Anchor &amp; Empirical RPC Benchmark ({rpcBenchmarkData.reachableCount}/{rpcBenchmarkData.totalEndpoints} Reachable)
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              Click to expand optional BSC Testnet anchoring (AuditRegistry.sol) and our 8-endpoint public BNB Chain RPC benchmark.
+            </p>
+          </div>
+          <span className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 group-open:hidden dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200">
+            Expand
+          </span>
+          <span className="hidden rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-700 group-open:inline-block dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200">
+            Collapse
+          </span>
+        </summary>
+
+        <div className="mt-6 space-y-6 border-t border-zinc-200/80 pt-6 dark:border-white/[0.07]">
+          {/* On-Chain BSC Testnet Certificate Anchoring (AuditRegistry.sol) */}
+          <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/60 p-6 dark:border-white/[0.08] dark:bg-[#08090A]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
@@ -1106,8 +1140,8 @@ export function NymRoutingView({
         )}
       </div>
 
-      {/* Empirical BNB Chain RPC Benchmark */}
-      <div className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
+          {/* Empirical BNB Chain RPC Benchmark */}
+          <div className="rounded-2xl border border-zinc-200/80 bg-zinc-50/60 p-6 dark:border-white/[0.08] dark:bg-[#08090A]">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
@@ -1162,6 +1196,8 @@ export function NymRoutingView({
           </table>
         </div>
       </div>
+        </div>
+      </details>
     </div>
   );
 }

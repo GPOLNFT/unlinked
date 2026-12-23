@@ -14,6 +14,23 @@ User Guide & Tool Map: [USER_GUIDE.md](./USER_GUIDE.md) (Plain-English walkthrou
 
 ---
 
+## 60-Second Quickstart & Honest Scope
+
+1. **Tab 01 (`Exposure Scanner`):** Paste any BNB Chain address and click **Scan Exposure (Live RPC)**. Smart Fallback is enabled by default so scans still complete if your ISP blocks the Nym gateway.
+2. **Tab 02 (`Clean & Unlink`):** Plan uneven split chunks, 15+ minute delays, and zero direct gas links until **Anti-Leak Guard Passed** turns green.
+3. **Tab 03 (`Nym Routing`):** Click **Run All Verification Checks** to run Echo IP (`api.ipify.org`), 3-Flow RPC latency, and the 3-Step Bypass Suite, then export your SHA-256 Privacy Audit Certificate.
+4. **Tab 04 (`Sybil Proof`):** Test single-use Semaphore v4 nullifier protection locally.
+
+| Module | Verification Level | Scope Notes |
+|---|---|---|
+| Exposure Scanner & Multi-RPC Failover | **Live Verified** | Queries BSC Mainnet/Testnet RPCs and live BNB/USD price feed; optional BscScan key unlocks historical clustering |
+| Nym Mixnet Tunnel, Bypass Guard & SHA-256 Cert | **Live Verified** | Real `@nymproject/mix-fetch` tunnel, fail-closed Bypass Guard, same-service Echo IP, canonical SHA-256 verification |
+| `AuditRegistry.sol` (Chain ID 97) | **Code & Unit Tested** | Compiled with `solc` 0.9.0 with 1-click deploy/anchor UI; requires user MetaMask + tBNB on BSC Testnet |
+| Clean & Unlink + AnomaPay Keyring | **Plan & Local Keyring** | Generates real cryptographic `PayAddress` (`@anomaorg/anoma-app-sdk`); mainnet settlement is not automated |
+| Sybil Proof (`@semaphore-protocol/core` v4) | **Local Prototype** | Real identity commitment, Merkle root, and nullifier check; no on-chain Groth16 verifier deployed yet |
+
+---
+
 ## Problem & Solution
 
 Every time a BNB Chain wallet queries a public RPC node or block explorer, the node operator can log the user's home IP address alongside the queried wallet address, linking physical network identity to on-chain wealth and activity. Users who then try to migrate to a fresh wallet often leak their identity anyway through 1:1 amount correlation, rapid timing, or direct gas funding.

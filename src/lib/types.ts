@@ -77,6 +77,7 @@ export interface LatencyBenchmarkRow {
   method: string;
   clearnetMs: number | null;
   mixnetMs: number | null;
+  mixnetVerified?: boolean;
   status: string;
 }
 

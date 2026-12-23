@@ -293,7 +293,9 @@ export function isCertificateComplete(
     echo?.verified &&
       benchmarks.length >= 3 &&
       benchmarks.every(
-        (b) => b.mixnetMs !== null && b.status === "Both Clearnet & Mixnet Measured"
+        (b) =>
+          b.mixnetMs !== null &&
+          (b.mixnetVerified ?? b.status === "Both Clearnet & Mixnet Measured")
       )
   );
 }
