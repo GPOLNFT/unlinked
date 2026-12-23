@@ -673,7 +673,9 @@ export function NymRoutingView({
                 sub: pipelineBlocked
                   ? "Blocked (No Request)"
                   : pipelineActive
-                    ? "Zero Home IP Leak"
+                    ? hasVerifiedMixnetFlow
+                      ? "Home IP Hidden for Verified Routed Requests"
+                      : "RPC Requests Routed via Nym"
                     : "Direct Clearnet",
               },
             ].map((node, idx) => (
@@ -737,11 +739,18 @@ export function NymRoutingView({
               bypassSteps.every((s) => s.passed)
             ) && (
               <p className="sm:col-span-3 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                {bypassSteps.length === 0
-                  ? "Bypass Suite not run yet. Run Bypass Suite or Run All Verification Checks to complete evidence."
-                  : !certificateComplete
-                    ? "Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete."
-                    : "One or more verification checks did not pass. Review Bypass Evidence details below."}
+                {mixnetStatus !== "connected"
+                  ? "Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete."
+                  : echoResult &&
+                      echoResult.clearnetIp &&
+                      echoResult.mixnetIp &&
+                      echoResult.clearnetIp === echoResult.mixnetIp
+                    ? "Echo IP returned the same IP on both legs, so exit IP change is not verified."
+                    : !certificateComplete
+                      ? "Run Echo IP and 3-Flow Benchmark over Mixnet to complete the Privacy Audit Certificate."
+                      : bypassSteps.length === 0
+                        ? "Bypass Suite not run yet. Run Bypass Suite or Run All Verification Checks to complete evidence."
+                        : "One or more verification checks did not pass. Review Bypass Evidence details below."}
               </p>
             )}
           </div>
