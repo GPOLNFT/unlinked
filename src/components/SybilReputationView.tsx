@@ -117,7 +117,7 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
               type="text"
               value={freshWallet}
               onChange={(e) => setFreshWallet(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+              className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25 dark:focus:bg-[#08090A]"
             />
           </div>
 

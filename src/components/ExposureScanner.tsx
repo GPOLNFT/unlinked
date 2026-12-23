@@ -149,7 +149,7 @@ export function ExposureScanner({
               value={inputAddress}
               onChange={(e) => setInputAddress(e.target.value)}
               placeholder="Paste any BSC / EVM address (0x...)"
-              className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/80 py-4 pl-11 pr-4 font-mono text-sm text-zinc-950 placeholder:text-zinc-500 transition-all focus:border-zinc-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-950/5 dark:border-white/[0.09] dark:bg-[#08090A] dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-white/25 dark:focus:ring-white/5"
+              className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/80 py-4 pl-11 pr-4 font-mono text-sm text-zinc-950 placeholder:text-zinc-500 transition-all focus:border-zinc-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-950/5 dark:border-white/[0.09] dark:bg-[#08090A] dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-white/25 dark:focus:bg-[#08090A] dark:focus:ring-white/5"
             />
           </div>
           <button

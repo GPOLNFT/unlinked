@@ -150,7 +150,7 @@ export function CleanWizard({
                   setFreshAddress(e.target.value);
                   setGeneratedPrivateKey(null);
                 }}
-                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25 dark:focus:bg-[#08090A]"
               />
               {generatedPrivateKey && (
                 <p className="mt-1.5 break-all rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 font-mono text-[10px] text-amber-800 dark:text-amber-200">
@@ -169,7 +169,7 @@ export function CleanWizard({
                 min="0.05"
                 value={amountBnb}
                 onChange={(e) => setAmountBnb(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 font-mono text-xs text-zinc-950 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25 dark:focus:bg-[#08090A]"
               />
             </div>
 
@@ -180,7 +180,7 @@ export function CleanWizard({
               <select
                 value={splitCount}
                 onChange={(e) => setSplitCount(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-900 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-900 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25 dark:focus:bg-[#08090A]"
               >
                 <option value={1}>1 Chunk (Unsafe: Exact Match)</option>
                 <option value={2}>2 Uneven Chunks</option>
@@ -196,7 +196,7 @@ export function CleanWizard({
               <select
                 value={minDelayMinutes}
                 onChange={(e) => setMinDelayMinutes(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-900 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25"
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3.5 py-2.5 text-xs font-medium text-zinc-900 transition-colors focus:border-zinc-400 focus:bg-white focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:focus:border-white/25 dark:focus:bg-[#08090A]"
               >
                 <option value={5}>5 min (Unsafe: Timing Leak)</option>
                 <option value={15}>15 min</option>
