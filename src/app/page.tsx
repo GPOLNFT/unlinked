@@ -259,6 +259,7 @@ export default function HomePage() {
             connectedAddress={connectedAddress}
             mixnetEnabled={mixnetEnabled}
             mixnetStatus={mixnetStatus}
+            strictBypassGuard={strictBypassGuard}
             onRetryMixnet={async () => {
               setMixnetEnabled(true);
               setMixnetStatus("connecting");

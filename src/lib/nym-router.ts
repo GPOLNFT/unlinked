@@ -94,6 +94,7 @@ export async function connectNymMixnet(timeoutMs = 25000): Promise<{
 
       mixnetStatus = "error";
       lastMixnetError = message;
+      pendingMixFetchSetup = null;
       return { ok: false, error: message };
     } finally {
       inFlightConnect = null;
@@ -291,7 +292,9 @@ export function isCertificateComplete(
   return Boolean(
     echo?.verified &&
       benchmarks.length >= 3 &&
-      benchmarks.every((b) => b.mixnetMs !== null)
+      benchmarks.every(
+        (b) => b.mixnetMs !== null && b.status === "Both Clearnet & Mixnet Measured"
+      )
   );
 }
 

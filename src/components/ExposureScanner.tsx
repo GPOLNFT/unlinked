@@ -22,6 +22,7 @@ interface ExposureScannerProps {
   connectedAddress: string | null;
   mixnetEnabled: boolean;
   mixnetStatus: "disconnected" | "connecting" | "connected" | "error";
+  strictBypassGuard: boolean;
   onRetryMixnet: () => void;
   onSwitchToClearnet: (addressToScan?: string) => void;
   onOpenSettings: () => void;
@@ -39,6 +40,7 @@ export function ExposureScanner({
   connectedAddress,
   mixnetEnabled,
   mixnetStatus,
+  strictBypassGuard,
   onRetryMixnet,
   onSwitchToClearnet,
   onOpenSettings,
@@ -217,7 +219,9 @@ export function ExposureScanner({
             <div className="flex items-center gap-2.5">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
               <span>
-                Nym Mixnet gateway timed out or could not be reached. Strict Bypass Guard will block RPC scans until you retry Nym or switch to Clearnet.
+                {strictBypassGuard
+                  ? "Nym Mixnet gateway timed out or could not be reached. Strict Bypass Guard will block RPC scans until you retry Nym or switch to Clearnet."
+                  : "Nym Mixnet gateway timed out or could not be reached. Smart Fallback is active, so RPC scans will automatically fall back to Clearnet if Mixnet is unavailable."}
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">

@@ -207,7 +207,7 @@ async function fetchLiveBnbUsdPrice(options: {
         { method: "GET" },
         { ...options, flowName: "CoinGecko BNB/USD Price" }
       ),
-      7000,
+      16000,
       "CoinGecko price"
     );
     if (!response.ok) return null;
@@ -278,6 +278,14 @@ export async function scanBscWallet(params: {
   const txCount = Number.parseInt(nonceRes.result || "0x0", 16);
   const isContract = (codeRes.result ?? "0x").length > 2;
 
+  const mixnetFellBack =
+    preferMixnet &&
+    !strictBypassGuard &&
+    (balRes.route !== "mixnet" || nonceRes.route !== "mixnet" || codeRes.route !== "mixnet");
+  const tokenRpcOpts = mixnetFellBack
+    ? { ...rpcOpts, preferMixnet: false }
+    : rpcOpts;
+
   onProgress?.("Reading BEP-20 stablecoin balances...", 65);
 
   const tokenHoldings: TokenHolding[] = [
@@ -292,6 +300,7 @@ export async function scanBscWallet(params: {
 
   let totalUsd: number | null = bnbUsd;
   let stablecoinUsd = 0;
+  let failedTokenCount = 0;
 
   if (network === "bsc-mainnet") {
     const callData = encodeFunctionData({
@@ -308,11 +317,11 @@ export async function scanBscWallet(params: {
             "eth_call",
             [{ to: token.address, data: callData }, "latest"],
             {
-              ...rpcOpts,
+              ...tokenRpcOpts,
               flowName: `RPC balanceOf (${token.symbol})`,
             }
           ),
-          8000,
+          16000,
           `Token balanceOf (${token.symbol})`
         );
         const raw = BigInt(res.result === "0x" ? "0x0" : res.result);
@@ -322,7 +331,9 @@ export async function scanBscWallet(params: {
     );
 
     for (const check of tokenChecks) {
-      if (check.status === "fulfilled" && check.value.formatted > 0) {
+      if (check.status === "rejected") {
+        failedTokenCount += 1;
+      } else if (check.value.formatted > 0) {
         const { token, formatted } = check.value;
         const usdValue = Math.round(formatted * token.usdPrice);
         stablecoinUsd += usdValue;
@@ -346,7 +357,9 @@ export async function scanBscWallet(params: {
 
   let dataMode: ExposureReport["dataMode"] = "live-rpc";
   let dataCoverage =
-    "Live RPC State Only (Current BNB/Stablecoin Balances & Outbound Nonce)";
+    failedTokenCount > 0
+      ? `Live RPC State Only (Partial: ${failedTokenCount}/${BSC_MAINNET_TOKENS.length} stablecoin checks failed)`
+      : "Live RPC State Only (Current BNB/Stablecoin Balances & Outbound Nonce)";
   const cexLinks: string[] = [];
   let timezoneInference: ExposureReport["timezoneInference"] = {
     likelyRegion:

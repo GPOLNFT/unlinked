@@ -182,6 +182,7 @@ export function NymRoutingView({
               flowName: `Echo IP Check (Mixnet: ${serviceName})`,
               preferMixnet: true,
               strictBypassGuard: true,
+              skipAutoConnect: mixnetStatus !== "connected",
               onLog: onAddLog,
             }
           );
@@ -272,12 +273,22 @@ export function NymRoutingView({
               flowName: `Benchmark Mixnet: ${flow.flowName}`,
               preferMixnet: true,
               strictBypassGuard,
+              skipAutoConnect: mixnetStatus !== "connected",
               onLog: onAddLog,
             }
           );
-          mixnetMs = mRes.latencyMs;
-          status = "Both Clearnet & Mixnet Measured";
+          if (mRes.route === "mixnet") {
+            mixnetMs = mRes.latencyMs;
+            status =
+              clearnetMs !== null
+                ? "Both Clearnet & Mixnet Measured"
+                : "Mixnet Measured (Clearnet Failed)";
+          } else {
+            mixnetMs = null;
+            status = "Clearnet Fallback Only (Mixnet Offline)";
+          }
         } catch {
+          mixnetMs = null;
           status = "Mixnet offline / blocked by guard";
         }
       } else {
@@ -680,7 +691,15 @@ export function NymRoutingView({
           </div>
         </div>
         {(echoResult || benchmarks.length > 0 || bypassSteps.length > 0) && (
-          <div className="mt-4 grid gap-2.5 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.05] p-4 text-xs sm:grid-cols-3">
+          <div
+            className={`mt-4 grid gap-2.5 rounded-2xl border p-4 text-xs sm:grid-cols-3 ${
+              certificateComplete &&
+              bypassSteps.length > 0 &&
+              bypassSteps.every((s) => s.passed)
+                ? "border-emerald-500/25 bg-emerald-500/[0.05]"
+                : "border-amber-500/25 bg-amber-500/[0.05]"
+            }`}
+          >
             <div>
               <span className="text-zinc-500 dark:text-zinc-400">Echo IP Result: </span>
               <span className="font-mono font-semibold text-zinc-950 dark:text-white">
@@ -735,7 +754,7 @@ export function NymRoutingView({
             onClick={onToggleMixnet}
             className="mt-4 w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-100 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
           >
-            {mixnetEnabled ? "Disconnect Nym Mixnet" : "Connect Nym Mixnet"}
+            {mixnetEnabled ? "Disable Mixnet Routing" : "Connect Nym Mixnet"}
           </button>
         </div>
 

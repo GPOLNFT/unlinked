@@ -20,9 +20,9 @@ const VALID_ECHO = {
 };
 
 const VALID_BENCHMARKS = [
-  { flowName: "Latest Block Height", clearnetMs: 80, mixnetMs: 1100, status: "Both Measured" },
-  { flowName: "Wallet BNB Balance", clearnetMs: 92, mixnetMs: 420, status: "Both Measured" },
-  { flowName: "Wallet Nonce / Tx Count", clearnetMs: 88, mixnetMs: 510, status: "Both Measured" },
+  { flowName: "Latest Block Height", clearnetMs: 80, mixnetMs: 1100, status: "Both Clearnet & Mixnet Measured" },
+  { flowName: "Wallet BNB Balance", clearnetMs: 92, mixnetMs: 420, status: "Both Clearnet & Mixnet Measured" },
+  { flowName: "Wallet Nonce / Tx Count", clearnetMs: 88, mixnetMs: 510, status: "Both Clearnet & Mixnet Measured" },
 ];
 
 const SAMPLE_ENTRIES = [
@@ -73,6 +73,15 @@ test("isCertificateComplete returns false when any benchmark has null mixnetMs",
     { flowName: "Wallet BNB Balance", clearnetMs: 90, mixnetMs: null, status: "Clearnet Only" },
   ];
   assert.equal(isCertificateComplete(VALID_ECHO, partial), false);
+});
+
+test("isCertificateComplete returns false when benchmark status indicates fallback instead of mixnet", () => {
+  const fallbackBench = [
+    { ...VALID_BENCHMARKS[0], status: "Clearnet Fallback Only (Mixnet Offline)" },
+    VALID_BENCHMARKS[1],
+    VALID_BENCHMARKS[2],
+  ];
+  assert.equal(isCertificateComplete(VALID_ECHO, fallbackBench), false);
 });
 
 test("isCertificateComplete returns true when echo is verified and all benchmarks have mixnetMs", () => {
