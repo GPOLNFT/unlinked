@@ -10,6 +10,35 @@ Pasting an address is completely safe. Nobody can withdraw funds or sign anythin
 
 ## Top Bar (Visible on Every Page)
 
+### Visual Navigation & Layout Map
+
+```mermaid
+flowchart LR
+  Logo["Top Left: Unlinked Logo (Returns to Tab 01)"] --> Nav
+  subgraph TopBar["Top Bar (Every Screen)"]
+    direction LR
+    Net["Network: BSC Mainnet / Testnet"]
+    Nym["Nym: ON / Offline"]
+    Theme["Light / Dark"]
+    Guide["How to Use"]
+    Gear["Settings Gear (BscScan Key)"]
+  end
+  subgraph Nav["4-Tab Workflow Bar"]
+    direction LR
+    T1["01 Exposure Scanner"] --> T2["02 Clean & Unlink"]
+    T2 --> T3["03 Nym Routing"]
+    T3 --> T4["04 Sybil Proof"]
+  end
+```
+
+```text
++---------------------------------------------------------------------------------------------------+
+| [Unlinked Logo -> Home]            [BSC Mainnet v] [Nym: ON/Offline] [Theme] [How to Use] [Gear]  |
++---------------------------------------------------------------------------------------------------+
+|  [ 01 Exposure Scanner ]   [ 02 Clean & Unlink ]   [ 03 Nym Routing ]   [ 04 Sybil Proof ]        |
++---------------------------------------------------------------------------------------------------+
+```
+
 - **Unlinked Logo / Title:** Returns you to the main Exposure Scanner from any tab.
 - **Network Selector:** Switch between `BSC Mainnet` (real BNB Chain) and `BSC Testnet` (test tBNB network).
 - **Nym Mixnet (`ON / Offline`):** Toggles routing of outbound RPC and explorer requests through the Nym Mixnet privacy tunnel. Handshake takes 10 to 25 seconds; if your local ISP/network blocks the gateway, it switches to `Offline` and Smart Fallback keeps your scan working.

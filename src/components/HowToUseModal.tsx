@@ -162,6 +162,87 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
 
           {section === "toolmap" && (
             <div className="space-y-3 text-xs leading-relaxed">
+              {/* Visual UI Layout Map */}
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/90 p-3.5 dark:border-white/[0.08] dark:bg-[#08090A]">
+                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  Visual Screen &amp; Navigation Map
+                </p>
+
+                {/* Miniature Top Bar */}
+                <div className="rounded-lg border border-zinc-200 bg-white p-2 dark:border-white/[0.08] dark:bg-[#111214]">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                      Unlinked Logo (Home)
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1 text-[10px]">
+                      <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 dark:border-white/[0.08] dark:bg-white/[0.04]">
+                        BSC Mainnet / Testnet
+                      </span>
+                      <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-emerald-700 dark:text-emerald-300">
+                        Nym: ON / Offline
+                      </span>
+                      <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 dark:border-white/[0.08] dark:bg-white/[0.04]">
+                        Theme
+                      </span>
+                      <span className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-sky-700 dark:text-sky-300">
+                        How to Use
+                      </span>
+                      <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 dark:border-white/[0.08] dark:bg-white/[0.04]">
+                        Gear (BscScan Key)
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Miniature 4-Tab Bar */}
+                  <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                    <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-1.5 text-center">
+                      <p className="font-mono text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                        01
+                      </p>
+                      <p className="text-[10px] font-semibold text-zinc-900 dark:text-white">
+                        Exposure Scanner
+                      </p>
+                      <p className="text-[9px] text-zinc-500 dark:text-zinc-400">
+                        Scan + 4 Cards + Graph
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-1.5 text-center">
+                      <p className="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                        02
+                      </p>
+                      <p className="text-[10px] font-semibold text-zinc-900 dark:text-white">
+                        Clean &amp; Unlink
+                      </p>
+                      <p className="text-[9px] text-zinc-500 dark:text-zinc-400">
+                        Anti-Leak + AnomaPay
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-sky-500/30 bg-sky-500/10 p-1.5 text-center">
+                      <p className="font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                        03
+                      </p>
+                      <p className="text-[10px] font-semibold text-zinc-900 dark:text-white">
+                        Nym Routing
+                      </p>
+                      <p className="text-[9px] text-zinc-500 dark:text-zinc-400">
+                        Echo + 3-Flow + Cert
+                      </p>
+                    </div>
+                    <div className="rounded-md border border-purple-500/30 bg-purple-500/10 p-1.5 text-center">
+                      <p className="font-mono text-[10px] font-bold text-purple-700 dark:text-purple-300">
+                        04
+                      </p>
+                      <p className="text-[10px] font-semibold text-zinc-900 dark:text-white">
+                        Sybil Proof
+                      </p>
+                      <p className="text-[9px] text-zinc-500 dark:text-zinc-400">
+                        Semaphore Prototype
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="font-semibold text-zinc-950 dark:text-white">
                   Top Bar Controls
