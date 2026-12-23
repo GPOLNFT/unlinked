@@ -742,18 +742,22 @@ export function NymRoutingView({
             <p className="sm:col-span-3 text-[11px] font-medium text-amber-700 dark:text-amber-300">
               {!echoResult && benchmarks.length === 0 && bypassSteps.length === 0
                 ? "No verification checks run yet. Click Run All Verification Checks above to test Echo IP, 3-Flow latency, and Bypass Guard."
-                : mixnetStatus !== "connected"
-                  ? "Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete."
-                  : echoResult &&
-                      echoResult.clearnetIp &&
-                      echoResult.mixnetIp &&
-                      echoResult.clearnetIp === echoResult.mixnetIp
-                    ? "Echo IP returned the same IP on both legs, so exit IP change is not verified."
-                    : !certificateComplete
-                      ? "Run Echo IP and 3-Flow Benchmark over Mixnet to complete the Privacy Audit Certificate."
-                      : bypassSteps.length === 0
-                        ? "Bypass Suite not run yet. Run Bypass Suite or Run All Verification Checks to complete evidence."
-                        : "One or more verification checks did not pass. Review Bypass Evidence details below."}
+                : mixnetStatus === "disconnected"
+                  ? "Nym Mixnet is currently disabled. Connect Nym Mixnet to collect Mixnet evidence."
+                  : mixnetStatus === "connecting"
+                    ? "Connecting to Nym Mixnet gateway... Wait for the tunnel to connect before running Mixnet checks."
+                    : mixnetStatus === "error"
+                      ? "Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete."
+                      : echoResult &&
+                          echoResult.clearnetIp &&
+                          echoResult.mixnetIp &&
+                          echoResult.clearnetIp === echoResult.mixnetIp
+                        ? "Echo IP returned the same IP on both legs, so exit IP change is not verified."
+                        : !certificateComplete
+                          ? "Run Echo IP and 3-Flow Benchmark over Mixnet to complete the Privacy Audit Certificate."
+                          : bypassSteps.length === 0
+                            ? "Bypass Suite not run yet. Run Bypass Suite or Run All Verification Checks to complete evidence."
+                            : "One or more verification checks did not pass. Review Bypass Evidence details below."}
             </p>
           )}
         </div>
