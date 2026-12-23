@@ -10,9 +10,16 @@ import type {
   TokenHolding,
 } from "./types";
 
-const RPC_URLS: Record<NetworkId, string> = {
-  "bsc-mainnet": "https://bsc-dataseed.binance.org/",
-  "bsc-testnet": "https://data-seed-prebsc-1-s1.binance.org:8545/",
+const RPC_POOLS: Record<NetworkId, string[]> = {
+  "bsc-mainnet": [
+    "https://bsc-dataseed1.ninicoin.io/",
+    "https://bsc-dataseed1.defibit.io/",
+    "https://bsc-dataseed.binance.org/",
+  ],
+  "bsc-testnet": [
+    "https://data-seed-prebsc-1-s1.binance.org:8545/",
+    "https://bsc-testnet-rpc.publicnode.com",
+  ],
 };
 
 const BSC_MAINNET_TOKENS = [
@@ -61,7 +68,7 @@ const BALANCE_OF_ABI = [
 ] as const;
 
 async function jsonRpcCall(
-  rpcUrl: string,
+  rpcUrls: string[],
   method: string,
   params: unknown[],
   options: {
@@ -71,35 +78,47 @@ async function jsonRpcCall(
     onLog?: (entry: RoutingFlowEntry) => void;
   }
 ): Promise<{ result: string; route: "mixnet" | "clearnet" }> {
-  const { response, route } = await routedFetch(
-    rpcUrl,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        method,
-        params,
-        id: 1,
-      }),
-    },
-    options
-  );
+  let lastError: Error | null = null;
+  for (const rpcUrl of rpcUrls) {
+    try {
+      const { response, route } = await routedFetch(
+        rpcUrl,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            method,
+            params,
+            id: 1,
+          }),
+        },
+        options
+      );
 
-  if (!response.ok) {
-    throw new Error(`RPC error (${response.status})`);
+      if (!response.ok) {
+        throw new Error(`RPC error (${response.status})`);
+      }
+
+      const data = (await response.json()) as {
+        result?: string;
+        error?: { message?: string };
+      };
+
+      if (data.error) {
+        throw new Error(data.error.message ?? "Unknown RPC error");
+      }
+
+      return { result: data.result ?? "0x0", route };
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error("Unknown RPC failure");
+      // If Strict Bypass Guard blocked the request, do not retry other endpoints
+      if (lastError.message.includes("Bypass Guard")) {
+        throw lastError;
+      }
+    }
   }
-
-  const data = (await response.json()) as {
-    result?: string;
-    error?: { message?: string };
-  };
-
-  if (data.error) {
-    throw new Error(data.error.message ?? "Unknown RPC error");
-  }
-
-  return { result: data.result ?? "0x0", route };
+  throw lastError ?? new Error("All BNB Chain RPC endpoints failed.");
 }
 
 function getRiskLevel(score: number): RiskLevel {
@@ -224,7 +243,7 @@ export async function scanBscWallet(params: {
   }
 
   const normalizedAddress = getAddress(address.toLowerCase());
-  const rpcUrl = RPC_URLS[network];
+  const rpcPool = RPC_POOLS[network];
   const rpcOpts = { preferMixnet, strictBypassGuard, onLog };
 
   onProgress?.(
@@ -235,15 +254,15 @@ export async function scanBscWallet(params: {
   );
 
   const [balRes, nonceRes, codeRes, bnbUsdPrice] = await Promise.all([
-    jsonRpcCall(rpcUrl, "eth_getBalance", [normalizedAddress, "latest"], {
+    jsonRpcCall(rpcPool, "eth_getBalance", [normalizedAddress, "latest"], {
       ...rpcOpts,
       flowName: "RPC eth_getBalance",
     }),
-    jsonRpcCall(rpcUrl, "eth_getTransactionCount", [normalizedAddress, "latest"], {
+    jsonRpcCall(rpcPool, "eth_getTransactionCount", [normalizedAddress, "latest"], {
       ...rpcOpts,
       flowName: "RPC eth_getTransactionCount (Nonce)",
     }),
-    jsonRpcCall(rpcUrl, "eth_getCode", [normalizedAddress, "latest"], {
+    jsonRpcCall(rpcPool, "eth_getCode", [normalizedAddress, "latest"], {
       ...rpcOpts,
       flowName: "RPC eth_getCode",
     }),
@@ -285,7 +304,7 @@ export async function scanBscWallet(params: {
       BSC_MAINNET_TOKENS.map(async (token) => {
         const res = await withTimeout(
           jsonRpcCall(
-            rpcUrl,
+            rpcPool,
             "eth_call",
             [{ to: token.address, data: callData }, "latest"],
             {

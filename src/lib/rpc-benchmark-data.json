@@ -1,0 +1,88 @@
+{
+  "measuredAt": "2026-12-23T01:00:42.567Z",
+  "totalEndpoints": 8,
+  "reachableCount": 6,
+  "cloudflareEdgeCount": 2,
+  "results": [
+    {
+      "name": "Binance Dataseed 1",
+      "url": "https://bsc-dataseed.binance.org/",
+      "reachable": true,
+      "successRate": "3/3",
+      "medianMs": 69,
+      "blockNumber": 140933093,
+      "edgeProxy": "Direct / Unknown",
+      "lastError": null
+    },
+    {
+      "name": "Binance Dataseed 2",
+      "url": "https://bsc-dataseed1.binance.org/",
+      "reachable": true,
+      "successRate": "3/3",
+      "medianMs": 86,
+      "blockNumber": 140933094,
+      "edgeProxy": "Direct / Unknown",
+      "lastError": null
+    },
+    {
+      "name": "Defibit Seed 1",
+      "url": "https://bsc-dataseed1.defibit.io/",
+      "reachable": true,
+      "successRate": "3/3",
+      "medianMs": 64,
+      "blockNumber": 140933095,
+      "edgeProxy": "Direct / Unknown",
+      "lastError": null
+    },
+    {
+      "name": "NiniCoin Seed 1",
+      "url": "https://bsc-dataseed1.ninicoin.io/",
+      "reachable": true,
+      "successRate": "3/3",
+      "medianMs": 62,
+      "blockNumber": 140933096,
+      "edgeProxy": "Direct / Unknown",
+      "lastError": null
+    },
+    {
+      "name": "PublicNode BSC",
+      "url": "https://bsc-rpc.publicnode.com",
+      "reachable": true,
+      "successRate": "3/3",
+      "medianMs": 68,
+      "blockNumber": 140933097,
+      "edgeProxy": "Cloudflare (cf-ray)",
+      "lastError": null
+    },
+    {
+      "name": "1RPC BNB",
+      "url": "https://1rpc.io/bnb",
+      "reachable": true,
+      "successRate": "3/3",
+      "medianMs": 480,
+      "blockNumber": 140933098,
+      "edgeProxy": "Cloudflare (cf-ray)",
+      "lastError": null
+    },
+    {
+      "name": "LlamaRPC BNB",
+      "url": "https://binance.llamarpc.com",
+      "reachable": false,
+      "successRate": "0/3",
+      "medianMs": null,
+      "blockNumber": null,
+      "edgeProxy": "Direct / Unknown",
+      "lastError": "fetch failed"
+    },
+    {
+      "name": "Ankr BSC Public",
+      "url": "https://rpc.ankr.com/bsc",
+      "reachable": false,
+      "successRate": "0/3",
+      "medianMs": null,
+      "blockNumber": null,
+      "edgeProxy": "Direct / Unknown",
+      "lastError": "Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr.com/rpc/ and generate your personal API key for free."
+    }
+  ]
+}

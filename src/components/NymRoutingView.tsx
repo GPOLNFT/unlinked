@@ -4,13 +4,21 @@ import { useRef, useState } from "react";
 import {
   Activity,
   Download,
+  ExternalLink,
   FileCheck2,
   Globe,
+  Link2,
   Loader2,
+  Server,
   ShieldAlert,
   ShieldCheck,
   Zap,
 } from "lucide-react";
+import {
+  anchorAuditCertificateOnChain,
+  deployAuditRegistry,
+} from "@/lib/audit-registry";
+import rpcBenchmarkData from "@/lib/rpc-benchmark-data.json";
 import {
   buildPrivacyAuditCertificate,
   isCertificateComplete,
@@ -20,6 +28,7 @@ import {
   type PrivacyAuditCertificate,
 } from "@/lib/nym-router";
 import type { LatencyBenchmarkRow, RoutingFlowEntry } from "@/lib/types";
+import { connectInjectedWallet } from "@/lib/wallet";
 
 interface NymRoutingViewProps {
   mixnetEnabled: boolean;
@@ -79,6 +88,53 @@ export function NymRoutingView({
     valid: boolean;
     message: string;
   } | null>(null);
+  const [registryAddress, setRegistryAddress] = useState<string>("");
+  const [deployingRegistry, setDeployingRegistry] = useState(false);
+  const [anchoring, setAnchoring] = useState(false);
+  const [anchorTxHash, setAnchorTxHash] = useState<string | null>(null);
+  const [deployTxHash, setDeployTxHash] = useState<string | null>(null);
+  const [anchorError, setAnchorError] = useState<string | null>(null);
+
+  const handleDeployRegistry = async () => {
+    setDeployingRegistry(true);
+    setAnchorError(null);
+    setDeployTxHash(null);
+    try {
+      const from = await connectInjectedWallet();
+      const res = await deployAuditRegistry(from);
+      setDeployTxHash(res.txHash);
+    } catch (err) {
+      setAnchorError(
+        err instanceof Error ? err.message : "Failed to deploy UnlinkedAuditRegistry on BSC Testnet."
+      );
+    } finally {
+      setDeployingRegistry(false);
+    }
+  };
+
+  const handleAnchorCertificate = async () => {
+    setAnchoring(true);
+    setAnchorError(null);
+    setAnchorTxHash(null);
+    try {
+      const from = await connectInjectedWallet();
+      const { certificate } = await getOrCreateSnapshotCertificate();
+      const res = await anchorAuditCertificateOnChain({
+        contractAddress: registryAddress,
+        from,
+        contentHash: certificate.contentHash,
+        certificateId: certificate.certificateId,
+        mixnetVerified: certificate.status === "complete",
+      });
+      setAnchorTxHash(res.txHash);
+    } catch (err) {
+      setAnchorError(
+        err instanceof Error ? err.message : "Failed to anchor certificate hash on BSC Testnet."
+      );
+    } finally {
+      setAnchoring(false);
+    }
+  };
 
   const runEchoComparison = async () => {
     setEchoLoading(true);
@@ -946,6 +1002,145 @@ export function NymRoutingView({
               </tbody>
             </table>
           )}
+        </div>
+      </div>
+
+      {/* On-Chain BSC Testnet Certificate Anchoring (AuditRegistry.sol) */}
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <Link2 className="h-4 w-4 text-amber-500" />
+              <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
+                Anchor Audit Certificate on BSC Testnet (AuditRegistry.sol)
+              </h2>
+            </div>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              Anchor the canonical SHA-256 hash of your Privacy Audit Certificate into{" "}
+              <span className="font-mono text-zinc-700 dark:text-zinc-300">UnlinkedAuditRegistry</span> on BSC Testnet (Chain ID 97) for immutable timestamping.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={deployingRegistry}
+            onClick={handleDeployRegistry}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-semibold text-zinc-800 transition-all hover:bg-zinc-100 disabled:opacity-60 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
+          >
+            {deployingRegistry ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Server className="h-3.5 w-3.5" />}
+            Deploy Registry (Chain 97)
+          </button>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <input
+            type="text"
+            value={registryAddress}
+            onChange={(e) => setRegistryAddress(e.target.value)}
+            placeholder="Paste deployed UnlinkedAuditRegistry address (0x...)"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-2.5 font-mono text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-amber-500 focus:outline-none dark:border-white/[0.08] dark:bg-[#08090A] dark:text-white dark:placeholder:text-zinc-500"
+          />
+          <button
+            type="button"
+            disabled={anchoring || !registryAddress.trim()}
+            onClick={handleAnchorCertificate}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 transition-all hover:bg-amber-400 disabled:opacity-50"
+          >
+            {anchoring ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+            Anchor Certificate Hash
+          </button>
+        </div>
+
+        {deployTxHash && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-700 dark:text-emerald-300">
+            <span>Registry deploy transaction submitted. Copy the contract address from BscScan once confirmed:</span>
+            <a
+              href={`https://testnet.bscscan.com/tx/${deployTxHash}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-mono underline"
+            >
+              {deployTxHash.slice(0, 14)}...
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        )}
+
+        {anchorTxHash && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-700 dark:text-emerald-300">
+            <span>Certificate SHA-256 hash anchored on BSC Testnet:</span>
+            <a
+              href={`https://testnet.bscscan.com/tx/${anchorTxHash}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-mono underline"
+            >
+              {anchorTxHash.slice(0, 14)}...
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        )}
+
+        {anchorError && (
+          <p className="mt-3 text-xs text-rose-600 dark:text-rose-400">
+            {anchorError}
+          </p>
+        )}
+      </div>
+
+      {/* Empirical BNB Chain RPC Benchmark */}
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.02em] text-zinc-950 dark:text-white">
+              Empirical BNB Chain RPC Benchmark ({rpcBenchmarkData.reachableCount}/{rpcBenchmarkData.totalEndpoints} Reachable)
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              Measured across {rpcBenchmarkData.totalEndpoints} public BSC RPC endpoints via{" "}
+              <span className="font-mono">scripts/benchmark-rpcs.mjs</span>. {rpcBenchmarkData.cloudflareEdgeCount}/{rpcBenchmarkData.reachableCount} reachable endpoints sit behind Cloudflare edge logging.
+            </p>
+          </div>
+          <span className="rounded-full bg-zinc-100 px-3 py-1 font-mono text-[11px] text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-300">
+            Multi-RPC Failover Active
+          </span>
+        </div>
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-xs tabular-nums">
+            <thead>
+              <tr className="border-b border-zinc-200/80 text-zinc-500 dark:border-white/[0.07] dark:text-zinc-400">
+                <th className="pb-2 font-medium">Endpoint</th>
+                <th className="pb-2 font-medium">Median Latency</th>
+                <th className="pb-2 font-medium">Reachability</th>
+                <th className="pb-2 font-medium">Edge / CDN</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200/70 dark:divide-white/[0.05]">
+              {rpcBenchmarkData.results.map((row) => (
+                <tr key={row.url}>
+                  <td className="py-2.5 font-medium text-zinc-900 dark:text-white">
+                    {row.name}
+                  </td>
+                  <td className="py-2.5 font-mono text-zinc-600 dark:text-zinc-300">
+                    {row.medianMs !== null ? `${row.medianMs} ms` : "Unreachable"}
+                  </td>
+                  <td className="py-2.5">
+                    <span
+                      className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
+                        row.reachable
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                          : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                      }`}
+                    >
+                      {row.successRate}
+                    </span>
+                  </td>
+                  <td className="py-2.5 text-zinc-500 dark:text-zinc-400">
+                    {row.edgeProxy}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

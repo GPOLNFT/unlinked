@@ -54,6 +54,25 @@ Unlinked solves this in a unified 4-step workflow:
 
 *(Note: Users can re-run live Echo IP, 3-Flow Benchmark, and real fail-closed Bypass Guard tests directly inside the `03 Nym Routing` tab and download a timestamped `.md` or `.json` report.)*
 
+### Empirical BNB Chain Public RPC Benchmark (`scripts/benchmark-rpcs.mjs`)
+
+To prove why network-level privacy and multi-RPC failover matter on BNB Chain, we probed 8 public BSC mainnet RPC endpoints (`eth_blockNumber`, 3 iterations each): **6/8 endpoints were reachable**, and **2/6 reachable endpoints sit behind Cloudflare edge logging** (`PublicNode BSC` and `1RPC BNB`), while 2 endpoints failed (`LlamaRPC BNB` and `Ankr BSC Public` requiring an API key). Unlinked uses automatic multi-RPC failover across the top reachable providers in `src/lib/scanner.ts`.
+
+| Endpoint | Median Latency | Reachability | Edge / Server |
+|---|---:|---|---|
+| NiniCoin Seed 1 (`bsc-dataseed1.ninicoin.io`) | 62 ms | 3/3 ok | Direct |
+| Defibit Seed 1 (`bsc-dataseed1.defibit.io`) | 64 ms | 3/3 ok | Direct |
+| PublicNode BSC (`bsc-rpc.publicnode.com`) | 68 ms | 3/3 ok | Cloudflare |
+| Binance Dataseed 1 (`bsc-dataseed.binance.org`) | 69 ms | 3/3 ok | Direct |
+| Binance Dataseed 2 (`bsc-dataseed1.binance.org`) | 86 ms | 3/3 ok | Direct |
+| 1RPC BNB (`1rpc.io/bnb`) | 480 ms | 3/3 ok | Cloudflare |
+| LlamaRPC BNB (`binance.llamarpc.com`) | Unreachable | 0/3 ok | Fetch failed |
+| Ankr BSC Public (`rpc.ankr.com/bsc`) | Unreachable | 0/3 ok | API key required |
+
+### On-Chain Audit Registry (`contracts/AuditRegistry.sol`)
+
+Unlinked includes `contracts/AuditRegistry.sol` (`UnlinkedAuditRegistry`, compiled with `solc` 0.9.0 to `src/lib/audit-registry-artifact.json`). Inside `03 Nym Routing`, users can deploy the registry to **BSC Testnet (Chain ID 97)** in 1 click via their connected wallet and anchor the canonical SHA-256 `contentHash` of their Privacy Audit Certificate (`anchorCertificate(bytes32 contentHash, string certificateId, bool mixnetVerified)`) for immutable on-chain timestamping.
+
 ---
 
 ## Tech Stack
