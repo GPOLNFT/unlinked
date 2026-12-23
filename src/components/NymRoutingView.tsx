@@ -675,7 +675,7 @@ export function NymRoutingView({
                   : pipelineActive
                     ? hasVerifiedMixnetFlow
                       ? "Home IP Hidden for Verified Routed Requests"
-                      : "RPC Requests Routed via Nym"
+                      : "Nym Connected (Awaiting RPC Verification)"
                     : "Direct Clearnet",
               },
             ].map((node, idx) => (
@@ -699,47 +699,50 @@ export function NymRoutingView({
             ))}
           </div>
         </div>
-        {(echoResult || benchmarks.length > 0 || bypassSteps.length > 0) && (
-          <div
-            className={`mt-4 grid gap-2.5 rounded-2xl border p-4 text-xs sm:grid-cols-3 ${
-              certificateComplete &&
-              bypassSteps.length > 0 &&
-              bypassSteps.every((s) => s.passed)
-                ? "border-emerald-500/25 bg-emerald-500/[0.05]"
+        <div
+          className={`mt-4 grid gap-2.5 rounded-2xl border p-4 text-xs sm:grid-cols-3 ${
+            certificateComplete &&
+            bypassSteps.length > 0 &&
+            bypassSteps.every((s) => s.passed)
+              ? "border-emerald-500/25 bg-emerald-500/[0.05]"
+              : !echoResult && benchmarks.length === 0 && bypassSteps.length === 0
+                ? "border-zinc-200/80 bg-zinc-50/70 dark:border-white/[0.07] dark:bg-[#08090A]"
                 : "border-amber-500/25 bg-amber-500/[0.05]"
-            }`}
-          >
-            <div>
-              <span className="text-zinc-500 dark:text-zinc-400">Echo IP Result: </span>
-              <span className="font-mono font-semibold text-zinc-950 dark:text-white">
-                {echoResult
-                  ? `${echoResult.clearnetIp ?? "-"} vs ${echoResult.mixnetIp ?? "Offline"}`
-                  : "Not run"}
-              </span>
-            </div>
-            <div>
-              <span className="text-zinc-500 dark:text-zinc-400">3-Flow Benchmark: </span>
-              <span className="font-mono font-semibold text-zinc-950 dark:text-white">
-                {benchmarks.length > 0
-                  ? `${benchmarks.filter((b) => b.clearnetMs !== null).length}/3 Clearnet · ${benchmarks.filter((b) => b.mixnetMs !== null).length}/3 Mixnet`
-                  : "Not run"}
-              </span>
-            </div>
-            <div>
-              <span className="text-zinc-500 dark:text-zinc-400">Bypass Suite: </span>
-              <span className="font-mono font-semibold text-zinc-950 dark:text-white">
-                {bypassSteps.length > 0
-                  ? `${bypassSteps.filter((s) => s.passed).length}/${bypassSteps.length} Passed (Details below ↓)`
-                  : "Not run"}
-              </span>
-            </div>
-            {!(
-              certificateComplete &&
-              bypassSteps.length > 0 &&
-              bypassSteps.every((s) => s.passed)
-            ) && (
-              <p className="sm:col-span-3 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-                {mixnetStatus !== "connected"
+          }`}
+        >
+          <div>
+            <span className="text-zinc-500 dark:text-zinc-400">Echo IP Result: </span>
+            <span className="font-mono font-semibold text-zinc-950 dark:text-white">
+              {echoResult
+                ? `${echoResult.clearnetIp ?? "-"} vs ${echoResult.mixnetIp ?? "Offline"}`
+                : "Not run"}
+            </span>
+          </div>
+          <div>
+            <span className="text-zinc-500 dark:text-zinc-400">3-Flow Benchmark: </span>
+            <span className="font-mono font-semibold text-zinc-950 dark:text-white">
+              {benchmarks.length > 0
+                ? `${benchmarks.filter((b) => b.clearnetMs !== null).length}/3 Clearnet · ${benchmarks.filter((b) => b.mixnetMs !== null).length}/3 Mixnet`
+                : "Not run"}
+            </span>
+          </div>
+          <div>
+            <span className="text-zinc-500 dark:text-zinc-400">Bypass Suite: </span>
+            <span className="font-mono font-semibold text-zinc-950 dark:text-white">
+              {bypassSteps.length > 0
+                ? `${bypassSteps.filter((s) => s.passed).length}/${bypassSteps.length} Passed (Details below ↓)`
+                : "Not run"}
+            </span>
+          </div>
+          {!(
+            certificateComplete &&
+            bypassSteps.length > 0 &&
+            bypassSteps.every((s) => s.passed)
+          ) && (
+            <p className="sm:col-span-3 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+              {!echoResult && benchmarks.length === 0 && bypassSteps.length === 0
+                ? "No verification checks run yet. Click Run All Verification Checks above to test Echo IP, 3-Flow latency, and Bypass Guard."
+                : mixnetStatus !== "connected"
                   ? "Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete."
                   : echoResult &&
                       echoResult.clearnetIp &&
@@ -751,10 +754,9 @@ export function NymRoutingView({
                       : bypassSteps.length === 0
                         ? "Bypass Suite not run yet. Run Bypass Suite or Run All Verification Checks to complete evidence."
                         : "One or more verification checks did not pass. Review Bypass Evidence details below."}
-              </p>
-            )}
-          </div>
-        )}
+            </p>
+          )}
+        </div>
       </section>
 
       <div className="grid gap-5 md:grid-cols-3">
