@@ -21,6 +21,7 @@ import {
 import rpcBenchmarkData from "@/lib/rpc-benchmark-data.json";
 import {
   buildPrivacyAuditCertificate,
+  canonicalStringify,
   isCertificateComplete,
   routedFetch,
   verifyPrivacyAuditCertificate,
@@ -408,12 +409,10 @@ export function NymRoutingView({
   };
 
   const getOrCreateSnapshotCertificate = async () => {
-    const snapshotKey = JSON.stringify({
-      entriesCount: entries.length,
-      latestId: entries[0]?.id ?? "",
-      echoAt: echoResult?.checkedAt ?? "",
-      benchCount: benchmarks.length,
-      benchMix: benchmarks.map((b) => b.mixnetMs),
+    const snapshotKey = canonicalStringify({
+      entries,
+      echo: echoResult,
+      benchmarks,
       strictBypassGuard,
       mixnetStatus,
     });
@@ -738,28 +737,47 @@ export function NymRoutingView({
             certificateComplete &&
             bypassSteps.length > 0 &&
             bypassSteps.every((s) => s.passed)
-          ) && (
-            <p className="sm:col-span-3 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-              {!echoResult && benchmarks.length === 0 && bypassSteps.length === 0
-                ? "No verification checks run yet. Click Run All Verification Checks above to test Echo IP, 3-Flow latency, and Bypass Guard."
-                : mixnetStatus === "disconnected"
-                  ? "Nym Mixnet is currently disabled. Connect Nym Mixnet to collect Mixnet evidence."
-                  : mixnetStatus === "connecting"
-                    ? "Connecting to Nym Mixnet gateway... Wait for the tunnel to connect before running Mixnet checks."
-                    : mixnetStatus === "error"
-                      ? "Nym gateway unreachable on this network, so Mixnet evidence was not collected. Certificate exports as incomplete."
-                      : echoResult &&
-                          echoResult.clearnetIp &&
-                          echoResult.mixnetIp &&
-                          echoResult.clearnetIp === echoResult.mixnetIp
-                        ? "Echo IP returned the same IP on both legs, so exit IP change is not verified."
-                        : !certificateComplete
-                          ? "Run Echo IP and 3-Flow Benchmark over Mixnet to complete the Privacy Audit Certificate."
-                          : bypassSteps.length === 0
-                            ? "Bypass Suite not run yet. Run Bypass Suite or Run All Verification Checks to complete evidence."
-                            : "One or more verification checks did not pass. Review Bypass Evidence details below."}
-            </p>
-          )}
+          ) && (() => {
+            const notes: string[] = [];
+            if (!echoResult && benchmarks.length === 0 && bypassSteps.length === 0) {
+              notes.push(
+                "No verification checks run yet. Click Run All Verification Checks above to test Echo IP, 3-Flow latency, and Bypass Guard."
+              );
+            } else {
+              if (mixnetStatus === "disconnected") {
+                notes.push("Nym Mixnet is currently disabled.");
+              } else if (mixnetStatus === "connecting") {
+                notes.push("Connecting to Nym Mixnet gateway...");
+              } else if (mixnetStatus === "error") {
+                notes.push("Nym gateway unreachable on this network (Mixnet evidence not collected).");
+              }
+
+              if (
+                echoResult &&
+                echoResult.clearnetIp &&
+                echoResult.mixnetIp &&
+                echoResult.clearnetIp === echoResult.mixnetIp
+              ) {
+                notes.push("Echo IP returned the same IP on both legs (exit IP change not verified).");
+              } else if (!certificateComplete) {
+                notes.push("Certificate exports as incomplete until Echo IP and 3-Flow both verify over Mixnet.");
+              }
+
+              if (bypassSteps.length === 0) {
+                notes.push("Bypass Suite not run yet.");
+              } else if (!bypassSteps.every((s) => s.passed)) {
+                notes.push("One or more Bypass Suite checks did not pass.");
+              }
+            }
+
+            return (
+              <div className="sm:col-span-3 space-y-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                {notes.map((note) => (
+                  <p key={note}>{note}</p>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       </section>
 
