@@ -25,7 +25,7 @@ User Guide & Tool Map: [USER_GUIDE.md](./USER_GUIDE.md) (Plain-English walkthrou
 |---|---|---|
 | Exposure Scanner & Multi-RPC Failover | **Live Verified** | Verified via live BSC Mainnet/Testnet RPCs, live CoinGecko price feed, and headless Chromium checks; optional BscScan key unlocks historical clustering |
 | Nym Mixnet Tunnel, Bypass Guard & SHA-256 Cert | **Live Verified** | Verified via `@nymproject/mix-fetch`, same-service Echo IP (`clearIp !== mixnetIp`), simulated disconnect Bypass Suite, and canonical SHA-256 verification |
-| `AuditRegistry.sol` (Chain ID 97) | **Code & Unit Tested** | Compiled with `solc` 0.9.0 with 1-click deploy/anchor UI; requires user MetaMask + tBNB on BSC Testnet |
+| `AuditRegistry.sol` (Chain ID 97) | **Live Testnet Verified** | Deployed & anchored on BSC Testnet ([Contract](https://testnet.bscscan.com/address/0x069e4bc6e93ae8c136c8ca61247562bf0d7de131), [Anchor Tx](https://testnet.bscscan.com/tx/0x72c067d83d1934f14d53c45816ad5773cdcacaaab70e337c22357da7bb7921f3)) |
 | Clean & Unlink + AnomaPay Keyring | **Plan & Local Keyring** | Generates real cryptographic `PayAddress` (`@anomaorg/anoma-app-sdk`); mainnet settlement is not automated |
 | Sybil Proof (`@semaphore-protocol/core` v4) | **Local Prototype** | Real identity commitment, Merkle root, and nullifier check; no on-chain Groth16 verifier deployed yet |
 
@@ -90,6 +90,10 @@ To prove why network-level privacy and multi-RPC failover matter on BNB Chain, w
 ### On-Chain Audit Registry (`contracts/AuditRegistry.sol`)
 
 Unlinked includes `contracts/AuditRegistry.sol` (`UnlinkedAuditRegistry`, compiled with `solc` 0.9.0 to `src/lib/audit-registry-artifact.json`). Inside `03 Nym Routing`, users can deploy the registry to **BSC Testnet (Chain ID 97)** in 1 click via their connected wallet and anchor the canonical SHA-256 `contentHash` of their Privacy Audit Certificate (`anchorCertificate(bytes32 contentHash, string certificateId, bool mixnetVerified)`) for immutable on-chain timestamping.
+
+- **Verified BSC Testnet Contract:** [`0x069e4bc6e93ae8c136c8ca61247562bf0d7de131`](https://testnet.bscscan.com/address/0x069e4bc6e93ae8c136c8ca61247562bf0d7de131)
+- **Deploy Transaction:** [`0x6aae4826e8e8ead78c6b907ac67652a6dfa3c3c44acb41faa96c69072e0921c7`](https://testnet.bscscan.com/tx/0x6aae4826e8e8ead78c6b907ac67652a6dfa3c3c44acb41faa96c69072e0921c7)
+- **Certificate Anchor Transaction:** [`0x72c067d83d1934f14d53c45816ad5773cdcacaaab70e337c22357da7bb7921f3`](https://testnet.bscscan.com/tx/0x72c067d83d1934f14d53c45816ad5773cdcacaaab70e337c22357da7bb7921f3) (Anchored `contentHash`: `0x0bfb4e9e16ec1e3e90bdc01626aac603f51265f4d84ce177f739332db6a29071`)
 
 ---
 
