@@ -1,5 +1,4 @@
 import { encodeFunctionData, formatUnits, getAddress, isAddress } from "viem";
-import { routedFetch } from "./nym-router";
 import type {
   ExposureFactor,
   ExposureReport,
@@ -10,7 +9,7 @@ import type {
   TokenHolding,
 } from "./types";
 
-const RPC_POOLS: Record<NetworkId, string[]> = {
+export const RPC_POOLS: Record<NetworkId, string[]> = {
   "bsc-mainnet": [
     "https://bsc-dataseed1.ninicoin.io/",
     "https://bsc-dataseed1.defibit.io/",
@@ -47,7 +46,7 @@ const BSC_MAINNET_TOKENS = [
 ];
 
 // Known public CEX hot wallets on BSC for optional BscScan txlist correlation
-const KNOWN_CEX_WALLETS: Record<string, string> = {
+export const KNOWN_CEX_WALLETS: Record<string, string> = {
   "0x8894e0a0c962cb723c1976a4421c95949be2d4e3": "Binance Hot Wallet 6",
   "0xe2fc31f812a9b9b35734c21057272c26e25c550a": "Binance Hot Wallet 7",
   "0xf977814e90da44bfa03b6295a0616a897441acec": "Binance Hot Wallet 8",
@@ -79,6 +78,7 @@ async function jsonRpcCall(
   }
 ): Promise<{ result: string; route: "mixnet" | "clearnet" }> {
   let lastError: Error | null = null;
+  const { routedFetch } = await import("./nym-router");
   for (const rpcUrl of rpcUrls) {
     try {
       const { response, route } = await routedFetch(
@@ -121,7 +121,7 @@ async function jsonRpcCall(
   throw lastError ?? new Error("All BNB Chain RPC endpoints failed.");
 }
 
-function getRiskLevel(score: number): RiskLevel {
+export function getRiskLevel(score: number): RiskLevel {
   if (score >= 75) return "Critical";
   if (score >= 50) return "High";
   if (score >= 25) return "Moderate";
@@ -135,7 +135,7 @@ interface BscScanTx {
   value: string;
 }
 
-function inferTimezoneFromTimestamps(timestamps: number[]) {
+export function inferTimezoneFromTimestamps(timestamps: number[]) {
   if (timestamps.length < 5) {
     return {
       likelyRegion: "Insufficient history for timezone lock",
@@ -201,6 +201,7 @@ async function fetchLiveBnbUsdPrice(options: {
   onLog?: (entry: RoutingFlowEntry) => void;
 }): Promise<number | null> {
   try {
+    const { routedFetch } = await import("./nym-router");
     const { response } = await withTimeout(
       routedFetch(
         "https://api.coingecko.com/api/v3/simple/price?ids=binancecoin&vs_currencies=usd",
@@ -387,6 +388,7 @@ export async function scanBscWallet(params: {
     const chainId = network === "bsc-mainnet" ? 56 : 97;
     const url = `https://api.etherscan.io/v2/api?chainid=${chainId}&module=account&action=txlist&address=${normalizedAddress}&page=1&offset=50&sort=desc&apikey=${encodeURIComponent(bscscanApiKey.trim())}`;
     try {
+      const { routedFetch } = await import("./nym-router");
       const { response } = await routedFetch(
         url,
         { method: "GET" },

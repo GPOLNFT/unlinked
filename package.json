@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "evidence": "node scripts/benchmark-rpcs.mjs && npm test"
   },
   "dependencies": {
     "@anomaorg/anoma-app-sdk": "^2.0.1",
