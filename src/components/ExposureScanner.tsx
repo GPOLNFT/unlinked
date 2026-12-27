@@ -97,13 +97,13 @@ export function ExposureScanner({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-700 dark:text-amber-300">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-              WALLET EXPOSURE &amp; LINK AUDIT
+              AUDIT MY WALLET
             </div>
             <h1 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-zinc-950 dark:text-white sm:text-4xl">
-              See what any stranger can learn from your BNB Chain wallet in 30 seconds.
+              Understand your wallet privacy. Protect your network connection.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
-              Paste a public address to audit visible balances, exchange trails, linked wallets, and timezone patterns before you share or move funds.
+              Discover what others can learn from your BNB Chain wallet and verify how your RPC requests are routed. No wallet connection or signature required.
             </p>
           </div>
 
@@ -116,7 +116,7 @@ export function ExposureScanner({
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-amber-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-amber-400/40 dark:hover:bg-white/[0.06]"
             >
-              Scenario: Exposed Whale (87/100)
+              Scenario Preview: Exposed Whale (87/100)
             </button>
             <button
               type="button"
@@ -126,7 +126,7 @@ export function ExposureScanner({
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-rose-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-rose-400/40 dark:hover:bg-white/[0.06]"
             >
-              Scenario: Sybil Cluster (92/100)
+              Scenario Preview: Sybil Cluster (92/100)
             </button>
             <button
               type="button"
@@ -136,7 +136,7 @@ export function ExposureScanner({
               }}
               className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-emerald-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06]"
             >
-              Scenario: Unlinked Wallet (12/100)
+              Scenario Preview: Unlinked Wallet (12/100)
             </button>
           </div>
         </div>
@@ -148,7 +148,7 @@ export function ExposureScanner({
               type="text"
               value={inputAddress}
               onChange={(e) => setInputAddress(e.target.value)}
-              placeholder="Paste any BSC / EVM address (0x...)"
+              placeholder="Paste your BNB Chain wallet address (0x...)"
               className="w-full rounded-2xl border border-zinc-200 bg-zinc-50/80 py-4 pl-11 pr-4 font-mono text-sm text-zinc-950 placeholder:text-zinc-500 transition-all focus:border-zinc-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-zinc-950/5 dark:border-white/[0.09] dark:bg-[#08090A] dark:text-white dark:placeholder:text-zinc-400 dark:focus:border-white/25 dark:focus:bg-[#08090A] dark:focus:ring-white/5"
             />
           </div>
@@ -165,7 +165,7 @@ export function ExposureScanner({
             ) : (
               <>
                 <Search className="h-4 w-4" />
-                Scan Exposure (Live RPC)
+                Scan My Wallet
               </>
             )}
           </button>
@@ -312,7 +312,7 @@ export function ExposureScanner({
             <div className="flex items-center justify-between gap-4 rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] dark:border-white/[0.08] dark:bg-[#111214]">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-                  Exposure Score
+                  Privacy Exposure Level
                 </p>
                 <div className="mt-2 flex items-baseline gap-1 tabular-nums">
                   <span className={`font-mono text-3xl font-semibold tracking-tight ${scoreColor}`}>
@@ -322,6 +322,9 @@ export function ExposureScanner({
                 </div>
                 <p className="mt-2 text-xs font-medium text-zinc-600 dark:text-zinc-300">
                   Risk: {report.riskLevel}
+                </p>
+                <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  Indicator based on analyzed public signals, not a guarantee of anonymity.
                 </p>
               </div>
 
@@ -357,7 +360,7 @@ export function ExposureScanner({
             <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-zinc-300 dark:border-white/[0.08] dark:bg-[#111214] dark:hover:border-white/[0.14]">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-                  Visible Net Worth
+                  Public Balance Visibility
                 </p>
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100 text-zinc-700 dark:bg-white/[0.05] dark:text-zinc-300">
                   <Wallet className="h-4 w-4" />
@@ -368,15 +371,18 @@ export function ExposureScanner({
                   ? `$${report.estimatedUsd.toLocaleString("en-US")}`
                   : "Unavailable"}
               </p>
-              <p className="mt-2.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                {report.bnbBalance} BNB | Outbound Nonce: {report.txCount}
+              <p className="mt-2 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                {report.bnbBalance} BNB | Sent Txs (Nonce): {report.txCount}
+              </p>
+              <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                Token balances are publicly readable on BNB Chain.
               </p>
             </div>
 
             <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-zinc-300 dark:border-white/[0.08] dark:bg-[#111214] dark:hover:border-white/[0.14]">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-                  Exchange (KYC) Links
+                  Known Address Connections
                 </p>
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
                   <Landmark className="h-4 w-4" />
@@ -409,7 +415,7 @@ export function ExposureScanner({
             <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors hover:border-zinc-300 dark:border-white/[0.08] dark:bg-[#111214] dark:hover:border-white/[0.14]">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-                  Probabilistic Activity Window
+                  Activity Pattern Window
                 </p>
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
                   <Clock className="h-4 w-4" />

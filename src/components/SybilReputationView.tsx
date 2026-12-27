@@ -80,13 +80,13 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
     <div className="animate-fade-up space-y-8">
       <section className="rounded-3xl border border-zinc-200/80 bg-white p-7 shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-[#111214] sm:p-10">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-600 dark:text-amber-400">
-          Bonus Prototype: Local Semaphore v4 Identity &amp; Nullifier Registry
+          Experimental Local Prototype (Advanced Lab)
         </p>
         <h1 className="mt-2.5 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-3xl">
-          Test single-use human identity commitments without linking your old wallet.
+          Experimental privacy-preserving activity credentials.
         </h1>
         <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
-          Prototype demonstrating how Semaphore v4 identity commitments and Merkle groups can prevent duplicate claims in a local nullifier registry (no on-chain Groth16 verifier deployed in this version).
+          An experimental local prototype exploring Semaphore v4 identity commitments and single-use nullifier checks. No on-chain Groth16 verifier is deployed in this version, and it does not prove unique personhood on-chain.
         </p>
       </section>
 

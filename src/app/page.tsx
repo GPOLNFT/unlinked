@@ -193,7 +193,7 @@ export default function HomePage() {
                   <span className="font-semibold text-amber-700 dark:text-amber-300">
                     Start here:
                   </span>{" "}
-                  Click <strong>Connect Wallet</strong>, paste any BSC address, or pick a <strong>Scenario</strong> button below, then click <strong>Scan Exposure</strong>.
+                  Paste any BNB Chain address and click <strong>Scan My Wallet</strong> (no wallet connection required), or click a <strong>Scenario Preview</strong> preset.
                 </>
               )}
               {activeTab === "scanner" && report && (
@@ -201,31 +201,31 @@ export default function HomePage() {
                   <span className="font-semibold text-emerald-700 dark:text-emerald-300">
                     Audit complete:
                   </span>{" "}
-                  Next, reduce on-chain linkability in <strong>Clean &amp; Unlink</strong> or prove network privacy in <strong>Nym Routing</strong>.
+                  Next, verify your network protection in <strong>Connection Privacy</strong> or plan a move in <strong>Migration Planner</strong>.
                 </>
               )}
               {activeTab === "clean" && (
                 <>
                   <span className="font-semibold text-amber-700 dark:text-amber-300">
-                    Step 2:
+                    Planning Tool Only:
                   </span>{" "}
-                  Check your migration plan with the Anti-Leak Guard, generate an AnomaPay PayAddress, then verify your network in <strong>Nym Routing</strong>.
+                  Review direct-link risks with the Anti-Leak Guard, then verify your network in <strong>Connection Privacy</strong>.
                 </>
               )}
               {activeTab === "nym" && (
                 <>
                   <span className="font-semibold text-sky-700 dark:text-sky-300">
-                    Step 3:
+                    Connection Privacy:
                   </span>{" "}
-                  Click <strong>Echo IP</strong>, <strong>3-Flow Test</strong>, and <strong>Run Bypass Suite</strong>, then export your <strong>Privacy Audit Certificate</strong>.
+                  Click <strong>Verify My Connection</strong> to test Echo IP, 3-Flow RPC latency, and Bypass Guard, then export your <strong>Audit Certificate</strong>.
                 </>
               )}
               {activeTab === "reputation" && (
                 <>
                   <span className="font-semibold text-amber-700 dark:text-amber-300">
-                    Bonus Prototype:
+                    Experimental Lab:
                   </span>{" "}
-                  Test single-use Semaphore identity commitments and duplicate nullifier rejection.
+                  Local Semaphore v4 prototype exploring single-use activity credentials (no on-chain verifier deployed).
                 </>
               )}
             </p>
@@ -237,7 +237,7 @@ export default function HomePage() {
               onClick={() => setActiveTab("nym")}
               className="shrink-0 whitespace-nowrap rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
-              Go to Nym Verification →
+              Go to Connection Privacy →
             </button>
           )}
           {activeTab === "clean" && (
@@ -246,7 +246,7 @@ export default function HomePage() {
               onClick={() => setActiveTab("nym")}
               className="shrink-0 whitespace-nowrap rounded-xl bg-zinc-950 px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.98] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
-              Next: Verify Nym Routing →
+              Next: Connection Privacy →
             </button>
           )}
         </div>

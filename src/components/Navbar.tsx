@@ -34,10 +34,10 @@ const TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "scanner", step: "01", label: "Exposure Scanner", icon: Search },
-  { id: "clean", step: "02", label: "Clean & Unlink", icon: ShieldCheck },
-  { id: "nym", step: "03", label: "Nym Routing", icon: Radio },
-  { id: "reputation", step: "04", label: "Sybil Proof", icon: Sparkles },
+  { id: "scanner", step: "01", label: "Wallet Audit", icon: Search },
+  { id: "clean", step: "02", label: "Migration Planner", icon: ShieldCheck },
+  { id: "nym", step: "03", label: "Connection Privacy", icon: Radio },
+  { id: "reputation", step: "04", label: "Sybil Lab (Beta)", icon: Sparkles },
 ];
 
 export function UnlinkedLogo() {
@@ -113,7 +113,7 @@ export function Navbar({
                 </span>
               </div>
               <p className="hidden truncate text-xs text-zinc-500 sm:block dark:text-zinc-400">
-                See what they see. Then disappear.
+                Understand your wallet privacy. Protect your network connection.
               </p>
             </div>
           </button>

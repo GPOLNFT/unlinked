@@ -508,13 +508,13 @@ export function NymRoutingView({
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-600 dark:text-sky-400">
-              Nym Mixnet Network Privacy &amp; Verification
+              Connection Privacy &amp; Network Verification
             </p>
             <h1 className="mt-2.5 text-2xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white sm:text-3xl">
-              Verify that your BNB Chain RPC traffic is actually protected.
+              Verify how your BNB Chain RPC requests are routed.
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
-              Public RPC providers log your home IP alongside every wallet address you query. Inspect the live network pipeline, verify source IPs on the same echo service, and export your Privacy Audit Certificate.
+              Your RPC provider may be able to associate blockchain queries with your network connection. Nym Mixnet helps make this association harder. Run live checks and export a verifiable Privacy Audit Certificate.
             </p>
           </div>
 
@@ -542,7 +542,7 @@ export function NymRoutingView({
                 ) : (
                   <Zap className="h-4 w-4" />
                 )}
-                {runAllStatus ?? "Run All Verification Checks"}
+                {runAllStatus ?? "Verify My Connection"}
               </button>
               <button
                 type="button"
