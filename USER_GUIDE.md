@@ -63,7 +63,7 @@ If Nym fails to connect, an amber banner appears:
 ### Status Badges After a Scan
 - **Live BSC RPC:** Data was fetched live from BNB Chain RPC nodes.
 - **BSC Mainnet (56) / BSC Testnet (97):** Which network was queried.
-- **Routed via Nym Mixnet / Clearnet RPC:** Whether the scan traveled through Nym or direct internet. (If Clearnet is shown, the RPC node may have seen your IP for this read query, which does not risk your wallet funds.)
+- **Mixnet Verified (All RPCs) / Partial Protection (Mixed Routes) / Clearnet RPC:** Whether all core RPC queries traveled through Nym, only some did, or the scan used direct clearnet. (If Clearnet is shown, the RPC node may have seen your IP for this read query, which does not risk your wallet funds.)
 - **Coverage Label (`Live RPC State Only...`):** Tells you exactly what was checked. If any stablecoin check failed, it honestly displays `Partial: X/3 stablecoin checks failed`.
 
 ### The 4 Result Cards
@@ -73,7 +73,7 @@ If Nym fails to connect, an amber banner appears:
 4. **Probabilistic Activity Window:** Estimates likely quiet/sleep hours from historical transaction timestamps (requires optional BscScan key). Probabilistic heuristic only, not physical location.
 
 ### Bottom Sections
-- **What a Stranger Can Learn:** Breaks down every factor that raised your score and its point contribution, plus a **Sybil Status** chip (`Clean User` if 15+ outbound nonce, otherwise `New / Unproven`).
+- **What a Stranger Can Learn:** Breaks down every factor that raised your score and its point contribution, plus an **Activity Status** chip (`Activity Threshold Met` if 15+ outbound nonce, otherwise `New / Unproven`).
 - **Linked Wallets Cluster Graph:** Visualizes funding, gas sponsor, and exchange connections around the address (shows subtle `Key Needed` placeholders when no BscScan key is set).
 - **Clean & Unlink This Wallet:** Takes your scanned address into Tab 02.
 
@@ -89,7 +89,7 @@ Helps you plan a migration from an exposed wallet to a fresh wallet without leav
 - **Fresh Destination Wallet (To):** Paste an empty wallet address or click **Generate Fresh Wallet** to create one locally in your browser (save the private key immediately if you plan to use it; it is shown once).
 - **Amount, Exit Split Chunks, Minimum Withdrawal Delay:** Configure how much to move, how many uneven chunks to split into (3+ recommended), and the minimum delay between exits (15+ minutes required, 30+ recommended).
 - **Fund gas from old wallet:** Keep this unchecked. Sending gas directly from your old wallet permanently links both addresses on-chain.
-- **Anti-Leak Guard:** Evaluates your plan in real time. Green (`Anti-Leak Guard Passed`) means zero direct correlation risks and generates randomized uneven chunks (for example, `Exit #1`, `Exit #2`, `Exit #3`). Red highlights any leak risk; **Auto-Fix All Leaks** applies safe defaults.
+- **Anti-Leak Guard:** Evaluates your plan in real time. Green (`Migration Plan Checks Passed: No Configured Direct-Link Risks Detected`) generates randomized uneven chunks (for example, `Exit #1`, `Exit #2`, `Exit #3`). Red highlights any leak risk; **Auto-Fix All Leaks** applies safe defaults.
 - **Generate AnomaPay Shielded Exit:** Uses `@anomaorg/anoma-app-sdk` locally to derive a cryptographic `PayAddress` and keyring preview. Automatic shielded relayer settlement is not part of this client demo.
 - **Send Live BSC Testnet Tx (Exit #1):** Enabled only when the wallet owner connects and confirms on **BSC Testnet**. Sends only the first chunk in test tBNB and returns a BscScan Testnet tx link.
 - **Re-Scan Fresh Wallet:** Sends your destination address back to Tab 01 to verify its clean starting score.

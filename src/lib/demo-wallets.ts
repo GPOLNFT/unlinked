@@ -46,7 +46,7 @@ export const DEMO_WALLETS: Record<string, ExposureReport> = {
       confidence: "High",
     },
     sybilAssessment: {
-      status: "Clean User",
+      status: "Activity Threshold Met",
       clusterSize: 1,
       note: "Organic DeFi history over 18 months. Eligible for ZK Clean Reputation Proof.",
     },

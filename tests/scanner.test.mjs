@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isAddress } from "viem";
 import {
+  computeNetworkProtection,
   getRiskLevel,
   inferTimezoneFromTimestamps,
   KNOWN_CEX_WALLETS,
@@ -199,3 +200,17 @@ for (const threshold of [-1, 0, 24.9, 25, 49.9, 74.9, 100, 150]) {
     assert.ok(["Low", "Moderate", "High", "Critical"].includes(level));
   });
 }
+
+test("scanner: computeNetworkProtection returns mixnet-verified only when all routes are mixnet", () => {
+  assert.equal(computeNetworkProtection(["mixnet", "mixnet", "mixnet", "mixnet"]), "mixnet-verified");
+});
+
+test("scanner: computeNetworkProtection returns partial-protection when routes are mixed", () => {
+  assert.equal(computeNetworkProtection(["mixnet", "clearnet", "mixnet"]), "partial-protection");
+  assert.equal(computeNetworkProtection(["mixnet", "clearnet"]), "partial-protection");
+});
+
+test("scanner: computeNetworkProtection returns clearnet when no routes use mixnet", () => {
+  assert.equal(computeNetworkProtection(["clearnet", "clearnet"]), "clearnet");
+  assert.equal(computeNetworkProtection([]), "clearnet");
+});

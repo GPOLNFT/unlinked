@@ -89,7 +89,7 @@ To prove why network-level privacy and multi-RPC failover matter on BNB Chain, w
 
 ### On-Chain Audit Registry (`contracts/AuditRegistry.sol`)
 
-Unlinked includes `contracts/AuditRegistry.sol` (`UnlinkedAuditRegistry`, compiled with `solc` 0.9.0 to `src/lib/audit-registry-artifact.json`). Inside `03 Nym Routing`, users can deploy the registry to **BSC Testnet (Chain ID 97)** in 1 click via their connected wallet and anchor the canonical SHA-256 `contentHash` of their Privacy Audit Certificate (`anchorCertificate(bytes32 contentHash, string certificateId, bool mixnetVerified)`) for immutable on-chain timestamping.
+Unlinked includes `contracts/AuditRegistry.sol` (`UnlinkedAuditRegistry`, compiled with `solc` 0.9.0 to `src/lib/audit-registry-artifact.json`). Inside `03 Nym Routing`, users can deploy the registry to **BSC Testnet (Chain ID 97)** in 1 click via their connected wallet and anchor the canonical SHA-256 `contentHash` of their Privacy Audit Certificate (`anchorCertificate(bytes32 contentHash, string certificateId, bool mixnetVerified)`) for immutable on-chain timestamping. Note: `mixnetVerified` is a caller-submitted boolean; the contract proves SHA-256 certificate integrity and timestamping on-chain rather than independently attesting Nym network routing.
 
 - **Verified BSC Testnet Contract:** [`0x069e4bc6e93ae8c136c8ca61247562bf0d7de131`](https://testnet.bscscan.com/address/0x069e4bc6e93ae8c136c8ca61247562bf0d7de131)
 - **Deploy Transaction:** [`0x6aae4826e8e8ead78c6b907ac67652a6dfa3c3c44acb41faa96c69072e0921c7`](https://testnet.bscscan.com/tx/0x6aae4826e8e8ead78c6b907ac67652a6dfa3c3c44acb41faa96c69072e0921c7)

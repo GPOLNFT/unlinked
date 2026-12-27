@@ -274,12 +274,20 @@ export function ExposureScanner({
               </span>
               <span
                 className={`rounded-full border px-3 py-1 font-medium ${
-                  report.scannedViaMixnet
+                  report.networkProtection === "mixnet-verified" ||
+                  (!report.networkProtection && report.scannedViaMixnet)
                     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                    : "border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300"
+                    : report.networkProtection === "partial-protection"
+                      ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                      : "border-zinc-200 bg-zinc-100 text-zinc-700 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300"
                 }`}
               >
-                {report.scannedViaMixnet ? "Routed via Nym Mixnet" : "Clearnet RPC"}
+                {report.networkProtection === "mixnet-verified" ||
+                (!report.networkProtection && report.scannedViaMixnet)
+                  ? "Mixnet Verified (All RPCs)"
+                  : report.networkProtection === "partial-protection"
+                    ? "Partial Protection (Mixed Routes)"
+                    : "Clearnet RPC"}
               </span>
               <span className="font-mono text-zinc-500 dark:text-zinc-400">
                 {report.address}

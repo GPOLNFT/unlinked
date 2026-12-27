@@ -101,7 +101,7 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
             <p className="mt-1 text-sm font-semibold text-zinc-950 dark:text-white">
               {report
                 ? `${report.address.slice(0, 8)}...${report.address.slice(-4)} (${report.sybilAssessment.status})`
-                : "Default Clean Whale Sample (Clean User)"}
+                : "Default Whale Sample (Activity Threshold Met)"}
             </p>
             <p className="mt-1 text-zinc-500 dark:text-zinc-400">
               {report?.sybilAssessment.note ??

@@ -177,17 +177,26 @@ export async function routedFetch(
     }
 
     if (!options.forceOffline && cachedMixFetch && mixnetStatus === "connected") {
+      const controller = new AbortController();
+      let settled = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        let timer: ReturnType<typeof setTimeout> | undefined;
         const res = await Promise.race([
-          cachedMixFetch(url, init),
+          cachedMixFetch(url, { ...init, signal: controller.signal }).then((r) => {
+            if (settled) {
+              throw new Error("Ignored late Mixnet response after timeout");
+            }
+            return r;
+          }),
           new Promise<never>((_, reject) => {
-            timer = setTimeout(
-              () => reject(new Error("Mixnet request timed out after 10s")),
-              10000
-            );
+            timer = setTimeout(() => {
+              settled = true;
+              controller.abort();
+              reject(new Error("Mixnet request timed out after 10s"));
+            }, 10000);
           }),
         ]);
+        settled = true;
         if (timer) clearTimeout(timer);
         const latencyMs = Math.round(performance.now() - start);
         options.onLog?.({
@@ -202,6 +211,9 @@ export async function routedFetch(
         });
         return { response: res, route: "mixnet", latencyMs };
       } catch (err) {
+        settled = true;
+        if (timer) clearTimeout(timer);
+        controller.abort();
         const msg = err instanceof Error ? err.message : "Mixnet request failed";
         mixnetStatus = "error";
         lastMixnetError = msg;

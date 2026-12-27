@@ -4,10 +4,21 @@ import type {
   ExposureReport,
   LinkedWalletNode,
   NetworkId,
+  NetworkProtectionStatus,
   RiskLevel,
   RoutingFlowEntry,
   TokenHolding,
 } from "./types";
+
+export function computeNetworkProtection(
+  routes: Array<"mixnet" | "clearnet">
+): NetworkProtectionStatus {
+  if (routes.length === 0) return "clearnet";
+  const mixnetCount = routes.filter((r) => r === "mixnet").length;
+  if (mixnetCount === routes.length) return "mixnet-verified";
+  if (mixnetCount > 0) return "partial-protection";
+  return "clearnet";
+}
 
 export const RPC_POOLS: Record<NetworkId, string[]> = {
   "bsc-mainnet": [
@@ -302,6 +313,7 @@ export async function scanBscWallet(params: {
   let totalUsd: number | null = bnbUsd;
   let stablecoinUsd = 0;
   let failedTokenCount = 0;
+  const tokenRoutes: Array<"mixnet" | "clearnet"> = [];
 
   if (network === "bsc-mainnet") {
     const callData = encodeFunctionData({
@@ -327,26 +339,29 @@ export async function scanBscWallet(params: {
         );
         const raw = BigInt(res.result === "0x" ? "0x0" : res.result);
         const formatted = Number(formatUnits(raw, token.decimals));
-        return { token, formatted };
+        return { token, formatted, route: res.route };
       })
     );
 
     for (const check of tokenChecks) {
       if (check.status === "rejected") {
         failedTokenCount += 1;
-      } else if (check.value.formatted > 0) {
-        const { token, formatted } = check.value;
-        const usdValue = Math.round(formatted * token.usdPrice);
-        stablecoinUsd += usdValue;
-        tokenHoldings.unshift({
-          symbol: token.symbol,
-          name: token.name,
-          balance: formatted.toLocaleString("en-US", {
-            maximumFractionDigits: 2,
-          }),
-          usdValue,
-          contractAddress: token.address,
-        });
+      } else {
+        tokenRoutes.push(check.value.route);
+        if (check.value.formatted > 0) {
+          const { token, formatted } = check.value;
+          const usdValue = Math.round(formatted * token.usdPrice);
+          stablecoinUsd += usdValue;
+          tokenHoldings.unshift({
+            symbol: token.symbol,
+            name: token.name,
+            balance: formatted.toLocaleString("en-US", {
+              maximumFractionDigits: 2,
+            }),
+            usdValue,
+            contractAddress: token.address,
+          });
+        }
       }
     }
     if (totalUsd !== null) {
@@ -541,13 +556,35 @@ export async function scanBscWallet(params: {
 
   onProgress?.("Calculating exposure score...", 95);
   const finalScore = Math.min(100, score);
+  const allCoreRoutes: Array<"mixnet" | "clearnet"> = [
+    balRes.route,
+    nonceRes.route,
+    codeRes.route,
+    ...tokenRoutes,
+  ];
+  const networkProtection = computeNetworkProtection(allCoreRoutes);
+  const stablecoinRouteStatus =
+    tokenRoutes.length === 0
+      ? ("skipped" as const)
+      : tokenRoutes.every((r) => r === "mixnet")
+        ? ("mixnet" as const)
+        : tokenRoutes.some((r) => r === "mixnet")
+          ? ("partial" as const)
+          : ("clearnet" as const);
 
   return {
     address: normalizedAddress,
     network,
     dataMode,
     dataCoverage,
-    scannedViaMixnet: balRes.route === "mixnet",
+    scannedViaMixnet: networkProtection === "mixnet-verified",
+    networkProtection,
+    routeBreakdown: {
+      balance: balRes.route,
+      nonce: nonceRes.route,
+      code: codeRes.route,
+      stablecoins: stablecoinRouteStatus,
+    },
     timestamp: new Date().toISOString(),
     exposureScore: finalScore,
     riskLevel: getRiskLevel(finalScore),
@@ -562,9 +599,9 @@ export async function scanBscWallet(params: {
     sybilAssessment:
       txCount >= 15
         ? {
-            status: "Clean User",
+            status: "Activity Threshold Met",
             clusterSize: 1,
-            note: "Organic activity threshold met. Eligible to mint a ZK Clean Reputation Proof.",
+            note: "Outbound nonce >= 15 threshold met. Activity history alone does not prove unique human identity (see Tab 04 Sybil Prototype).",
           }
         : {
             status: "New / Unproven",

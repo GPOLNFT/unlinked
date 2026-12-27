@@ -30,11 +30,23 @@ export interface ExposureFactor {
   summary: string;
 }
 
+export type NetworkProtectionStatus =
+  | "mixnet-verified"
+  | "partial-protection"
+  | "clearnet";
+
 export interface ExposureReport {
   address: string;
   network: NetworkId;
   dataMode: DataSourceMode;
   scannedViaMixnet: boolean;
+  networkProtection?: NetworkProtectionStatus;
+  routeBreakdown?: {
+    balance: "mixnet" | "clearnet";
+    nonce: "mixnet" | "clearnet";
+    code: "mixnet" | "clearnet";
+    stablecoins: "mixnet" | "partial" | "clearnet" | "skipped";
+  };
   timestamp: string;
   exposureScore: number; // 0 (private) to 100 (fully exposed)
   riskLevel: RiskLevel;
@@ -53,7 +65,7 @@ export interface ExposureReport {
     confidence: "High" | "Medium" | "Low";
   };
   sybilAssessment: {
-    status: "Clean User" | "Sybil Risk" | "New / Unproven";
+    status: "Activity Threshold Met" | "Sybil Risk" | "New / Unproven";
     clusterSize: number;
     note: string;
   };

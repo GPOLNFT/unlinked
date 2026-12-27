@@ -82,10 +82,7 @@ export function CleanWizard({
     [amountBnb, splitCount, minDelayMinutes, fundGasFromOldWallet, mixnetEnabled]
   );
 
-  const beforeScore = report?.exposureScore ?? 87;
-  const projectedAfterScore = evaluation.safe
-    ? 12
-    : Math.min(95, 12 + evaluation.scorePenalty);
+  const beforeScore = report ? report.exposureScore : null;
 
   return (
     <div className="animate-fade-up space-y-8">
@@ -253,7 +250,7 @@ export function CleanWizard({
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                 <ShieldCheck className="h-4 w-4" />
-                Anti-Leak Guard Passed: Zero Direct Correlation Risks
+                Migration Plan Checks Passed: No Configured Direct-Link Risks Detected
               </div>
               <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
                 {evaluation.suggestedChunks.map((chunk, idx) => (
@@ -471,24 +468,26 @@ export function CleanWizard({
                   Old Wallet Exposure
                 </p>
                 <p className="mt-1 font-mono text-3xl font-semibold text-zinc-950 tabular-nums dark:text-white">
-                  {beforeScore} / 100
+                  {beforeScore !== null ? `${beforeScore} / 100` : "Not scanned"}
                 </p>
                 <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                  Linked to CEX, history, and timezone.
+                  {beforeScore !== null
+                    ? "Measured from current scan report."
+                    : "Scan a wallet in Tab 01 first to measure its exposure."}
                 </p>
               </div>
 
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] p-4">
                 <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                  Fresh Wallet Projected Score
+                  After Migration Status
                 </p>
-                <p className="mt-1 font-mono text-3xl font-semibold text-zinc-950 tabular-nums dark:text-white">
-                  {projectedAfterScore} / 100
+                <p className="mt-1 font-mono text-lg font-semibold text-zinc-950 dark:text-white">
+                  Not yet measured
                 </p>
                 <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                   {evaluation.safe
-                    ? "Zero direct links, split amounts, staggered timing."
-                    : "Fix Anti-Leak Guard warnings to reach 12 / 100."}
+                    ? "Plan rules passed. Re-scan your fresh wallet after moving funds to measure its live score."
+                    : `Plan has ${evaluation.warnings.length} configured leak warning(s). Fix them before migrating.`}
                 </p>
               </div>
             </div>
