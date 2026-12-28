@@ -599,7 +599,7 @@ export function NymRoutingView({
               <p className="text-[11px] text-amber-600 dark:text-amber-300">
                 {echoResult || benchmarks.length > 0
                   ? "Checks ran, but Nym Mixnet was offline. Certificate exports as incomplete until Nym verifies."
-                  : "Click Run All Verification Checks first to populate your certificate."}
+                  : "Click Verify My Connection first to populate your certificate."}
               </p>
             )}
             {certificateComplete && (
@@ -741,7 +741,7 @@ export function NymRoutingView({
             const notes: string[] = [];
             if (!echoResult && benchmarks.length === 0 && bypassSteps.length === 0) {
               notes.push(
-                "No verification checks run yet. Click Run All Verification Checks above to test Echo IP, 3-Flow latency, and Bypass Guard."
+                "No verification checks run yet. Click Verify My Connection above to test Echo IP, 3-Flow latency, and Bypass Guard."
               );
             } else {
               if (mixnetStatus === "disconnected") {

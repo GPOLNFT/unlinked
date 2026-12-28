@@ -44,13 +44,13 @@ flowchart LR
 - **Nym Mixnet (`ON / Offline`):** Toggles routing of outbound RPC and explorer requests through the Nym Mixnet privacy tunnel. Handshake takes 10 to 25 seconds; if your local ISP/network blocks the gateway, it switches to `Offline` and Smart Fallback keeps your scan working.
 - **How to Use:** Opens the built-in User Guide, Tool Map, Methodology, and FAQ.
 - **Settings (Gear Icon):** Optional free BscScan / Etherscan v2 API key input. Adding a key unlocks historical transaction analysis (exchange links, linked wallets graph, and probabilistic timezone window). Without a key, live on-chain balances and outbound nonce still work.
-- **Navigation Tabs (`01` to `04`):** Exposure Scanner -> Clean & Unlink -> Nym Routing -> Sybil Proof.
+- **Navigation Tabs (`01` to `04`):** Wallet Audit -> Migration Planner -> Connection Privacy -> Sybil Lab (Beta).
 
 ---
 
-## Tab 01: Exposure Scanner (Where You Start)
+## Tab 01: Wallet Audit (Where You Start)
 
-Paste any BNB Chain address and click **Scan Exposure (Live RPC)** to query real-time blockchain state.
+Paste any BNB Chain address and click **Scan My Wallet** to query real-time blockchain state.
 
 ### Why a Scan Sometimes Takes ~10 Seconds
 When Nym Mixnet is enabled, Unlinked tries to route the RPC query through Nym first. If the gateway does not respond within 10 seconds, **Smart Fallback** automatically completes the scan over normal internet (clearnet) so you are never stuck.
@@ -81,7 +81,7 @@ If Nym fails to connect, an amber banner appears:
 
 ---
 
-## Tab 02: Clean & Unlink (Migration Planner)
+## Tab 02: Migration Planner (Planning Tool Only)
 
 Helps you plan a migration from an exposed wallet to a fresh wallet without leaving obvious correlation links (identical amounts, immediate timing, or direct gas funding). This is a planning tool and never moves mainnet funds.
 
@@ -96,11 +96,11 @@ Helps you plan a migration from an exposed wallet to a fresh wallet without leav
 
 ---
 
-## Tab 03: Nym Routing (Network Privacy & Verifiable Evidence)
+## Tab 03: Connection Privacy (Network Privacy & Verifiable Evidence)
 
 Every time a standard wallet checks a balance, the RPC node sees your home IP alongside your wallet address. This tab tests whether Nym Mixnet is shielding your traffic and produces a verifiable Privacy Audit Certificate.
 
-- **Run All Verification Checks:** Runs **Echo IP -> 3-Flow Benchmark -> Bypass Suite** in sequence.
+- **Verify My Connection:** Runs **Echo IP -> 3-Flow Benchmark -> Bypass Suite** in sequence.
   - Summary Strip: **Green** when all checks pass and Nym verified everything; **Amber** when partial (for example, if Nym is offline on your network).
 - **Export Audit Certificate (`.md` / `.json`) & Verify:** Downloads your timestamped report and lets anyone verify its canonical SHA-256 hash (`Verify Last JSON` or `Verify Uploaded .json`) to prove no ledger entry was altered.
 - **Nym Mix-Fetch Tunnel & Strict Bypass Guard:** Toggle Mixnet routing (`Disable Mixnet Routing` / `Connect Nym Mixnet`) or switch between `Fallback Allowed (Smart Fallback)` and `Fail-Closed ON`.
@@ -113,7 +113,7 @@ Every time a standard wallet checks a balance, the RPC node sees your home IP al
 
 ---
 
-## Tab 04: Sybil Proof (Bonus Prototype)
+## Tab 04: Sybil Lab (Beta) (Experimental Local Prototype)
 
 Demonstrates how a fresh wallet could prove unique human eligibility without linking back to an old wallet:
 - **Generate Semaphore Identity Prototype:** Creates a local `@semaphore-protocol/core` v4 identity commitment, Merkle group root, and single-use nullifier hash.
@@ -124,9 +124,9 @@ Demonstrates how a fresh wallet could prove unique human eligibility without lin
 
 ## Quick 6-Step Walkthrough
 
-1. Open **Tab 01**, paste any BSC address, and click **Scan Exposure (Live RPC)** (or click **Scan on Clearnet Now** if Nym is slow on your network).
-2. Review your **Exposure Score**, **Visible Net Worth**, and **What a Stranger Can Learn** list.
+1. Open **Tab 01 (`Wallet Audit`)**, paste any BSC address, and click **Scan My Wallet** (or click **Scan on Clearnet Now** if Nym is slow on your network).
+2. Review your **Privacy Exposure Level**, **Public Balance Visibility**, and **What a Stranger Can Learn** list.
 3. *(Optional)* Add a free BscScan API key in **Settings** and re-scan to populate exchange links, activity window, and the cluster graph.
-4. Open **Tab 02**, configure your fresh destination wallet, split chunks, and delays until **Anti-Leak Guard Passed** turns green.
-5. Open **Tab 03** and click **Run All Verification Checks** to inspect your live Echo IP, 3-Flow latency, Bypass Suite, and export your SHA-256 Audit Certificate.
+4. Open **Tab 02 (`Migration Planner`)**, configure your fresh destination wallet, split chunks, and delays until **Migration Plan Checks Passed** turns green. Real transfers are not executed automatically; the testnet button is demo-only.
+5. Open **Tab 03 (`Connection Privacy`)** and click **Verify My Connection** to inspect your live Echo IP, 3-Flow latency, Bypass Suite, and export your SHA-256 Audit Certificate.
 6. *(Optional)* Explore **Tab 04** to test single-use Semaphore nullifier protection.

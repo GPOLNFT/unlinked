@@ -16,10 +16,10 @@ User Guide & Tool Map: [USER_GUIDE.md](./USER_GUIDE.md) (Plain-English walkthrou
 
 ## 60-Second Quickstart & Honest Scope
 
-1. **Tab 01 (`Exposure Scanner`):** Paste any BNB Chain address and click **Scan Exposure (Live RPC)**. Smart Fallback is enabled by default so scans still complete if your ISP blocks the Nym gateway.
-2. **Tab 02 (`Clean & Unlink`):** Plan uneven split chunks, 15+ minute delays, and zero direct gas links until **Anti-Leak Guard Passed** turns green.
-3. **Tab 03 (`Nym Routing`):** Click **Run All Verification Checks** to run Echo IP (`api.ipify.org`), 3-Flow RPC latency, and the 3-Step Bypass Suite, then export your SHA-256 Privacy Audit Certificate.
-4. **Tab 04 (`Sybil Proof`):** Test single-use Semaphore v4 nullifier protection locally.
+1. **Tab 01 (`Wallet Audit`):** Paste any BNB Chain address and click **Scan My Wallet**. Smart Fallback is enabled by default so scans still complete if your ISP blocks the Nym gateway.
+2. **Tab 02 (`Migration Planner`):** Plan uneven split chunks, 15+ minute delays, and zero direct gas links until **Migration Plan Checks Passed** turns green (planning tool only).
+3. **Tab 03 (`Connection Privacy`):** Click **Verify My Connection** to run Echo IP (`api.ipify.org`), 3-Flow RPC latency, and the 3-Step Bypass Suite, then export your SHA-256 Privacy Audit Certificate.
+4. **Tab 04 (`Sybil Lab (Beta)`):** Test single-use Semaphore v4 nullifier protection locally.
 
 | Module | Verification Level | Scope Notes |
 |---|---|---|
@@ -93,7 +93,7 @@ Unlinked includes `contracts/AuditRegistry.sol` (`UnlinkedAuditRegistry`, compil
 
 - **Verified BSC Testnet Contract:** [`0x069e4bc6e93ae8c136c8ca61247562bf0d7de131`](https://testnet.bscscan.com/address/0x069e4bc6e93ae8c136c8ca61247562bf0d7de131)
 - **Deploy Transaction:** [`0x6aae4826e8e8ead78c6b907ac67652a6dfa3c3c44acb41faa96c69072e0921c7`](https://testnet.bscscan.com/tx/0x6aae4826e8e8ead78c6b907ac67652a6dfa3c3c44acb41faa96c69072e0921c7)
-- **Certificate Anchor Transaction:** [`0x72c067d83d1934f14d53c45816ad5773cdcacaaab70e337c22357da7bb7921f3`](https://testnet.bscscan.com/tx/0x72c067d83d1934f14d53c45816ad5773cdcacaaab70e337c22357da7bb7921f3) (Anchored `contentHash`: `0x0bfb4e9e16ec1e3e90bdc01626aac603f51265f4d84ce177f739332db6a29071`)
+- **Certificate Anchor Transaction:** [`0x72c067d83d1934f14d53c45816ad5773cdcacaaab70e337c22357da7bb7921f3`](https://testnet.bscscan.com/tx/0x72c067d83d1934f14d53c45816ad5773cdcacaaab70e337c22357da7bb7921f3) (Anchored `contentHash`: `0x0bfb4e9e16ec1e3e90bdc01626aac603f51265f4d84ce177f739332db6a29071`; `mixnetVerified` was `false` on this pre-verification anchor)
 
 ---
 

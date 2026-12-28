@@ -192,8 +192,8 @@ export async function routedFetch(
             timer = setTimeout(() => {
               settled = true;
               controller.abort();
-              reject(new Error("Mixnet request timed out after 10s"));
-            }, 10000);
+              reject(new Error("Mixnet request timed out after 15s"));
+            }, 15000);
           }),
         ]);
         settled = true;
