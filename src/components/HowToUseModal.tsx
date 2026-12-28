@@ -116,16 +116,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
 
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  Step 2: Migration Planner (Tab 02)
-                </p>
-                <p className="mt-1 text-xs leading-relaxed">
-                  Plan a safer move to a fresh wallet (planning tool only). Configure uneven split chunks (3+ recommended), delays (15+ minutes), and keep old-wallet gas funding unchecked until Migration Plan Checks Passed turns green. You can also preview an AnomaPay shielded PayAddress or test a single BSC Testnet exit.
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
-                <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  Step 3: Connection Privacy &amp; Audit Certificate (Tab 03)
+                  Step 2: Connection Privacy &amp; Audit Certificate (Tab 02)
                 </p>
                 <p className="mt-1 text-xs leading-relaxed">
                   Click Verify My Connection to run Echo IP, 3-Flow RPC latency, and the 3-Step Bypass Suite. Export your SHA-256 Privacy Audit Certificate (.md or .json) and optionally anchor its hash on BSC Testnet (AuditRegistry.sol).
@@ -134,10 +125,19 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
 
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                  Step 4: Sybil Lab (Beta) (Tab 04)
+                  Step 3: Migration Planner (Tab 03)
                 </p>
                 <p className="mt-1 text-xs leading-relaxed">
-                  Bonus prototype showing how a fresh wallet can prove unique human eligibility with a single-use Semaphore v4 nullifier without linking back to an old address.
+                  Plan a safer move to a fresh wallet (planning tool only). Configure uneven split chunks (3+ recommended), delays (15+ minutes), and keep old-wallet gas funding unchecked until Migration Plan Checks Passed turns green. You can also preview an AnomaPay shielded PayAddress or test a single BSC Testnet exit.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                  Advanced Lab: Sybil Lab (Beta)
+                </p>
+                <p className="mt-1 text-xs leading-relaxed">
+                  Experimental local Semaphore v4 prototype exploring single-use nullifiers without linking back to an old address (does not verify human identity or unique personhood on-chain).
                 </p>
               </div>
 

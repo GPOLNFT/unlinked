@@ -81,22 +81,7 @@ If Nym fails to connect, an amber banner appears:
 
 ---
 
-## Tab 02: Migration Planner (Planning Tool Only)
-
-Helps you plan a migration from an exposed wallet to a fresh wallet without leaving obvious correlation links (identical amounts, immediate timing, or direct gas funding). This is a planning tool and never moves mainnet funds.
-
-- **Source Wallet (From):** The wallet you scanned.
-- **Fresh Destination Wallet (To):** Paste an empty wallet address or click **Generate Fresh Wallet** to create one locally in your browser (save the private key immediately if you plan to use it; it is shown once).
-- **Amount, Exit Split Chunks, Minimum Withdrawal Delay:** Configure how much to move, how many uneven chunks to split into (3+ recommended), and the minimum delay between exits (15+ minutes required, 30+ recommended).
-- **Fund gas from old wallet:** Keep this unchecked. Sending gas directly from your old wallet permanently links both addresses on-chain.
-- **Anti-Leak Guard:** Evaluates your plan in real time. Green (`Migration Plan Checks Passed: No Configured Direct-Link Risks Detected`) generates randomized uneven chunks (for example, `Exit #1`, `Exit #2`, `Exit #3`). Red highlights any leak risk; **Auto-Fix All Leaks** applies safe defaults.
-- **Generate AnomaPay Shielded Exit:** Uses `@anomaorg/anoma-app-sdk` locally to derive a cryptographic `PayAddress` and keyring preview. Automatic shielded relayer settlement is not part of this client demo.
-- **Send Live BSC Testnet Tx (Exit #1):** Enabled only when the wallet owner connects and confirms on **BSC Testnet**. Sends only the first chunk in test tBNB and returns a BscScan Testnet tx link.
-- **Re-Scan Fresh Wallet:** Sends your destination address back to Tab 01 to verify its clean starting score.
-
----
-
-## Tab 03: Connection Privacy (Network Privacy & Verifiable Evidence)
+## Tab 02: Connection Privacy (Network Privacy & Verifiable Evidence)
 
 Every time a standard wallet checks a balance, the RPC node sees your home IP alongside your wallet address. This tab tests whether Nym Mixnet is shielding your traffic and produces a verifiable Privacy Audit Certificate.
 
@@ -113,7 +98,22 @@ Every time a standard wallet checks a balance, the RPC node sees your home IP al
 
 ---
 
-## Tab 04: Sybil Lab (Beta) (Experimental Local Prototype)
+## Tab 03: Migration Planner (Planning Tool Only)
+
+Helps you plan a migration from an exposed wallet to a fresh wallet without leaving obvious correlation links (identical amounts, immediate timing, or direct gas funding). This is a planning tool and never moves mainnet funds.
+
+- **Source Wallet (From):** The wallet you scanned.
+- **Fresh Destination Wallet (To):** Paste an empty wallet address or click **Generate Fresh Wallet** to create one locally in your browser (save the private key immediately if you plan to use it; it is shown once).
+- **Amount, Exit Split Chunks, Minimum Withdrawal Delay:** Configure how much to move, how many uneven chunks to split into (3+ recommended), and the minimum delay between exits (15+ minutes required, 30+ recommended).
+- **Fund gas from old wallet:** Keep this unchecked. Sending gas directly from your old wallet permanently links both addresses on-chain.
+- **Anti-Leak Guard:** Evaluates your plan in real time. Green (`Migration Plan Checks Passed: No Configured Direct-Link Risks Detected`) generates randomized uneven chunks (for example, `Exit #1`, `Exit #2`, `Exit #3`). Red highlights any leak risk; **Auto-Fix All Leaks** applies safe defaults.
+- **Generate AnomaPay Shielded Exit:** Uses `@anomaorg/anoma-app-sdk` locally to derive a cryptographic `PayAddress` and keyring preview. Automatic shielded relayer settlement is not part of this client demo.
+- **Send Live BSC Testnet Tx (Exit #1):** Enabled only when the wallet owner connects and confirms on **BSC Testnet**. Sends only the first chunk in test tBNB and returns a BscScan Testnet tx link.
+- **Re-Scan Fresh Wallet:** Sends your destination address back to Tab 01 to verify its clean starting score.
+
+---
+
+## Advanced Lab: Sybil Lab (Beta) (Experimental Local Prototype)
 
 Demonstrates a local Semaphore v4 activity-credential prototype without linking back to an old wallet (does not verify human identity or unique personhood):
 - **Generate Semaphore Identity Prototype:** Creates a local `@semaphore-protocol/core` v4 identity commitment, Merkle group root, and single-use nullifier hash.
