@@ -102,7 +102,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
           {section === "guide" && (
             <div className="space-y-3">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4 text-xs leading-relaxed text-emerald-900 dark:text-emerald-200">
-                <strong>Safe &amp; Read-Only:</strong> Unlinked is not a wallet and never asks for your seed phrase or private key. Pasting a public address is safe, and Connect Wallet only reads your address. Only the optional BSC Testnet demo button in Tab 02 asks for a test-token signature.
+                <strong>Safe &amp; Read-Only:</strong> Unlinked is not a wallet and never asks for your seed phrase or private key. Pasting a public address is safe, and Connect Wallet only reads your address. Only the optional BSC Testnet demo button in Tab 03 asks for a test-token signature.
               </div>
 
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
@@ -184,6 +184,9 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
                       <span className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 dark:border-white/[0.08] dark:bg-white/[0.04]">
                         Theme
                       </span>
+                      <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
+                        Advanced Lab
+                      </span>
                       <span className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-sky-700 dark:text-sky-300">
                         How to Use
                       </span>
@@ -193,50 +196,39 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
                     </div>
                   </div>
 
-                  {/* Miniature 4-Tab Bar */}
-                  <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {/* Miniature 3-Tab Primary Bar */}
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
                     <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-1.5 text-center">
                       <p className="font-mono text-[10px] font-bold text-amber-700 dark:text-amber-300">
                         01
                       </p>
                       <p className="text-[10px] font-semibold text-zinc-900 dark:text-white">
-                        Exposure Scanner
+                        Wallet Audit
                       </p>
                       <p className="text-[9px] text-zinc-500 dark:text-zinc-400">
                         Scan + 4 Cards + Graph
                       </p>
                     </div>
-                    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-1.5 text-center">
-                      <p className="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                    <div className="rounded-md border border-sky-500/30 bg-sky-500/10 p-1.5 text-center">
+                      <p className="font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">
                         02
                       </p>
                       <p className="text-[10px] font-semibold text-zinc-900 dark:text-white">
-                        Clean &amp; Unlink
-                      </p>
-                      <p className="text-[9px] text-zinc-500 dark:text-zinc-400">
-                        Anti-Leak + AnomaPay
-                      </p>
-                    </div>
-                    <div className="rounded-md border border-sky-500/30 bg-sky-500/10 p-1.5 text-center">
-                      <p className="font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">
-                        03
-                      </p>
-                      <p className="text-[10px] font-semibold text-zinc-900 dark:text-white">
-                        Nym Routing
+                        Connection Privacy
                       </p>
                       <p className="text-[9px] text-zinc-500 dark:text-zinc-400">
                         Echo + 3-Flow + Cert
                       </p>
                     </div>
-                    <div className="rounded-md border border-purple-500/30 bg-purple-500/10 p-1.5 text-center">
-                      <p className="font-mono text-[10px] font-bold text-purple-700 dark:text-purple-300">
-                        04
+                    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-1.5 text-center">
+                      <p className="font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                        03
                       </p>
                       <p className="text-[10px] font-semibold text-zinc-900 dark:text-white">
-                        Sybil Proof
+                        Migration Planner
                       </p>
                       <p className="text-[9px] text-zinc-500 dark:text-zinc-400">
-                        Semaphore Prototype
+                        Anti-Leak + AnomaPay
                       </p>
                     </div>
                   </div>
@@ -248,48 +240,50 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
                   Top Bar Controls
                 </p>
                 <ul className="mt-1.5 space-y-1">
-                  <li><strong>Unlinked Logo:</strong> Returns to Tab 01 from anywhere.</li>
+                  <li><strong>Unlinked Logo:</strong> Returns to Tab 01 (Wallet Audit) from anywhere.</li>
                   <li><strong>Network Selector:</strong> Switch between BSC Mainnet (56) and BSC Testnet (97).</li>
                   <li><strong>Nym Mixnet Badge:</strong> Toggles Mixnet routing (10-25s handshake; falls back to Offline if blocked by your ISP).</li>
+                  <li><strong>Advanced Lab:</strong> Opens the experimental local Sybil Lab (Beta) prototype.</li>
                   <li><strong>Gear Icon (Settings):</strong> Add an optional free BscScan API key to unlock exchange links, cluster graph, and activity window.</li>
                 </ul>
               </div>
 
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="font-semibold text-zinc-950 dark:text-white">
-                  Tab 01: Exposure Scanner Cards
+                  Tab 01: Wallet Audit Cards
                 </p>
                 <ul className="mt-1.5 space-y-1">
-                  <li><strong>Exposure Score (0-100):</strong> How visible your public trail is (0-24 Low, 25-49 Moderate, 50-74 High, 75+ Critical).</li>
-                  <li><strong>Visible Net Worth:</strong> Native BNB plus USDT, USDC, and FDUSD balances. Shows Unavailable if price feed is unreachable.</li>
-                  <li><strong>Exchange (KYC) Links &amp; Activity Window:</strong> Require an optional BscScan key; otherwise show Optional History Trace.</li>
-                  <li><strong>Scenario Buttons:</strong> Offline sample presets for quick exploration, never your live wallet.</li>
+                  <li><strong>Privacy Exposure Level (0-100):</strong> Heuristic indicator of public visibility (Direct RPC balances/nonce + heuristic window/exchange links; not an anonymity guarantee).</li>
+                  <li><strong>Public Balance Visibility:</strong> Native BNB plus USDT, USDC, and FDUSD balances. Shows Unavailable if price feed is unreachable.</li>
+                  <li><strong>Known Address Connections &amp; Activity Window:</strong> Require an optional BscScan key; otherwise show Optional History Trace.</li>
+                  <li><strong>Scenario Preview Buttons:</strong> Offline sample presets for quick exploration, never your live wallet.</li>
                 </ul>
               </div>
 
               <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
                 <p className="font-semibold text-zinc-950 dark:text-white">
-                  Tab 02: Clean &amp; Unlink Controls
+                  Tab 02: Connection Privacy Controls
                 </p>
                 <ul className="mt-1.5 space-y-1">
-                  <li><strong>Generate Fresh Wallet:</strong> Creates a new keypair locally in your browser (save the key once shown).</li>
-                  <li><strong>Auto-Fix All Leaks:</strong> Sets 3+ uneven chunks, 30m+ delays, and disables old-wallet gas funding.</li>
-                  <li><strong>AnomaPay Shielded Exit:</strong> Local PayAddress derivation preview (no live relayer settlement yet).</li>
-                  <li><strong>Send Live BSC Testnet Tx:</strong> Test-only tBNB transfer on Chain 97 when owner wallet is connected.</li>
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
-                <p className="font-semibold text-zinc-950 dark:text-white">
-                  Tab 03 &amp; Tab 04: Verification, Anchoring &amp; Sybil
-                </p>
-                <ul className="mt-1.5 space-y-1">
+                  <li><strong>Verify My Connection:</strong> Runs Echo IP, 3-Flow RPC latency, and the 3-Step Bypass Suite.</li>
                   <li><strong>Strict Bypass Guard:</strong> Default is Smart Fallback; turn ON for Fail-Closed IP protection.</li>
                   <li><strong>Echo &amp; 3-Flow Benchmark:</strong> If Nym is offline, Mixnet shows &quot;-&quot; and Clearnet Fallback Only (never faked).</li>
                   <li><strong>Summary Strip:</strong> Green when fully verified; Amber when Nym is offline/partial (exports as incomplete).</li>
                   <li><strong>Verify Last JSON / Uploaded .json:</strong> Checks canonical SHA-256 integrity against tampering.</li>
-                  <li><strong>Anchor Certificate (Chain 97):</strong> Optional BSC Testnet deploy and hash anchoring via AuditRegistry.sol.</li>
-                  <li><strong>Sybil Proof (Tab 04):</strong> Local Semaphore v4 nullifier prototype (no on-chain verifier deployed yet).</li>
+                  <li><strong>Anchor Certificate (Chain 97):</strong> Optional BSC Testnet deploy and hash anchoring via AuditRegistry.sol (under Advanced).</li>
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 dark:border-white/[0.06] dark:bg-white/[0.02]">
+                <p className="font-semibold text-zinc-950 dark:text-white">
+                  Tab 03 &amp; Advanced Lab: Migration Planner &amp; Sybil Lab
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  <li><strong>Generate Fresh Wallet:</strong> Creates a new keypair locally in your browser (save the key once shown).</li>
+                  <li><strong>Auto-Fix All Leaks:</strong> Sets 3+ uneven chunks, 30m+ delays, and disables old-wallet gas funding.</li>
+                  <li><strong>AnomaPay Shielded Exit:</strong> Local PayAddress derivation preview (planning tool only; no live relayer settlement yet).</li>
+                  <li><strong>Send Live BSC Testnet Tx:</strong> Test-only tBNB transfer on Chain 97 when owner wallet is connected.</li>
+                  <li><strong>Sybil Lab (Beta):</strong> Experimental local Semaphore v4 nullifier prototype (no on-chain verifier deployed yet).</li>
                 </ul>
               </div>
             </div>
@@ -311,7 +305,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
                   2. Strict Bypass Guard vs. Smart Fallback
                 </p>
                 <p className="mt-1">
-                  By default, if a Nym gateway is unreachable on your network, Unlinked falls back smoothly so your scan never breaks. When you turn Strict Bypass Guard ON in Nym Routing, Unlinked fails closed and blocks clearnet requests rather than leaking your IP.
+                  By default, if a Nym gateway is unreachable on your network, Unlinked falls back smoothly so your scan never breaks. When you turn Strict Bypass Guard ON in Connection Privacy, Unlinked fails closed and blocks clearnet requests rather than leaking your IP.
                 </p>
               </div>
 
@@ -346,7 +340,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
                     Can someone clean or move funds from another person&apos;s wallet?
                   </p>
                   <p className="mt-1">
-                    No. Only the wallet owner holding the private key in MetaMask or Rabby can sign transactions. Scanning any third-party address automatically switches Clean &amp; Unlink into Read-Only Planning Mode.
+                    No. Only the wallet owner holding the private key in MetaMask or Rabby can sign transactions. Scanning any third-party address automatically switches Migration Planner into Read-Only Planning Mode.
                   </p>
                 </div>
                 <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
