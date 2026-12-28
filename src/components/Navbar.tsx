@@ -32,12 +32,13 @@ const TABS: {
   id: ActiveTab;
   step: string;
   label: string;
+  secondary?: boolean;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "scanner", step: "01", label: "Wallet Audit", icon: Search },
-  { id: "clean", step: "02", label: "Migration Planner", icon: ShieldCheck },
-  { id: "nym", step: "03", label: "Connection Privacy", icon: Radio },
-  { id: "reputation", step: "04", label: "Sybil Lab (Beta)", icon: Sparkles },
+  { id: "nym", step: "02", label: "Connection Privacy", icon: Radio },
+  { id: "clean", step: "03", label: "Migration Planner", icon: ShieldCheck },
+  { id: "reputation", step: "Lab", label: "Sybil Lab (Beta)", secondary: true, icon: Sparkles },
 ];
 
 export function UnlinkedLogo() {
@@ -220,7 +221,9 @@ export function Navbar({
                   key={tab.id}
                   type="button"
                   onClick={() => onTabChange(tab.id)}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.985] sm:flex-1 sm:px-4 sm:text-[13px] ${
+                  className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.985] sm:px-4 sm:text-[13px] ${
+                    tab.secondary ? "sm:flex-none opacity-85" : "sm:flex-1"
+                  } ${
                     active
                       ? "bg-white text-zinc-950 shadow-[0_1px_3px_rgba(0,0,0,0.08)] dark:bg-white/[0.11] dark:text-white dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)]"
                       : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"

@@ -36,7 +36,7 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
     setErrorMsg(null);
     if (isSybilBlocked) {
       setErrorMsg(
-        "Blocked: The scanned wallet belongs to a Sybil cluster and cannot mint a Clean Reputation Proof."
+        "Blocked: The scanned wallet is flagged as a Sybil Risk cluster in this prototype check."
       );
       return;
     }
@@ -101,11 +101,11 @@ export function SybilReputationView({ report }: SybilReputationViewProps) {
             <p className="mt-1 text-sm font-semibold text-zinc-950 dark:text-white">
               {report
                 ? `${report.address.slice(0, 8)}...${report.address.slice(-4)} (${report.sybilAssessment.status})`
-                : "Default Whale Sample (Activity Threshold Met)"}
+                : "No wallet scan selected"}
             </p>
             <p className="mt-1 text-zinc-500 dark:text-zinc-400">
               {report?.sybilAssessment.note ??
-                "Organic DeFi history verified. Eligible for 1-person-1-claim ZK identity."}
+                "Scan a wallet in Wallet Audit first, or test the local Semaphore identity prototype below. This does not verify human identity or unique personhood."}
             </p>
           </div>
 

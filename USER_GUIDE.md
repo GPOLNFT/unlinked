@@ -23,11 +23,11 @@ flowchart LR
     Guide["How to Use"]
     Gear["Settings Gear (BscScan Key)"]
   end
-  subgraph Nav["4-Tab Workflow Bar"]
+  subgraph Nav["Primary Workflow + Lab"]
     direction LR
-    T1["01 Exposure Scanner"] --> T2["02 Clean & Unlink"]
-    T2 --> T3["03 Nym Routing"]
-    T3 --> T4["04 Sybil Proof"]
+    T1["01 Wallet Audit"] --> T2["02 Connection Privacy"]
+    T2 --> T3["03 Migration Planner"]
+    T3 --> T4["Lab: Sybil Lab (Beta)"]
   end
 ```
 
@@ -35,16 +35,16 @@ flowchart LR
 +---------------------------------------------------------------------------------------------------+
 | [Unlinked Logo -> Home]            [BSC Mainnet v] [Nym: ON/Offline] [Theme] [How to Use] [Gear]  |
 +---------------------------------------------------------------------------------------------------+
-|  [ 01 Exposure Scanner ]   [ 02 Clean & Unlink ]   [ 03 Nym Routing ]   [ 04 Sybil Proof ]        |
+|  [ 01 Wallet Audit ]   [ 02 Connection Privacy ]   [ 03 Migration Planner ]   [ Lab: Sybil Lab ]  |
 +---------------------------------------------------------------------------------------------------+
 ```
 
-- **Unlinked Logo / Title:** Returns you to the main Exposure Scanner from any tab.
+- **Unlinked Logo / Title:** Returns you to the main Wallet Audit screen from any tab.
 - **Network Selector:** Switch between `BSC Mainnet` (real BNB Chain) and `BSC Testnet` (test tBNB network).
 - **Nym Mixnet (`ON / Offline`):** Toggles routing of outbound RPC and explorer requests through the Nym Mixnet privacy tunnel. Handshake takes 10 to 25 seconds; if your local ISP/network blocks the gateway, it switches to `Offline` and Smart Fallback keeps your scan working.
 - **How to Use:** Opens the built-in User Guide, Tool Map, Methodology, and FAQ.
 - **Settings (Gear Icon):** Optional free BscScan / Etherscan v2 API key input. Adding a key unlocks historical transaction analysis (exchange links, linked wallets graph, and probabilistic timezone window). Without a key, live on-chain balances and outbound nonce still work.
-- **Navigation Tabs (`01` to `04`):** Wallet Audit -> Migration Planner -> Connection Privacy -> Sybil Lab (Beta).
+- **Navigation Tabs:** `01 Wallet Audit` -> `02 Connection Privacy` -> `03 Migration Planner` -> `Lab: Sybil Lab (Beta)`.
 
 ---
 
@@ -115,7 +115,7 @@ Every time a standard wallet checks a balance, the RPC node sees your home IP al
 
 ## Tab 04: Sybil Lab (Beta) (Experimental Local Prototype)
 
-Demonstrates how a fresh wallet could prove unique human eligibility without linking back to an old wallet:
+Demonstrates a local Semaphore v4 activity-credential prototype without linking back to an old wallet (does not verify human identity or unique personhood):
 - **Generate Semaphore Identity Prototype:** Creates a local `@semaphore-protocol/core` v4 identity commitment, Merkle group root, and single-use nullifier hash.
 - **Test Double-Claim (Should Reject):** Attempts a second claim with the same identity and rejects it (`NullifierAlreadyUsed`).
 - *Scope note:* Local cryptographic prototype only; no on-chain Groth16 verifier contract is deployed in this version.

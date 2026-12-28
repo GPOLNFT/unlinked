@@ -26,8 +26,8 @@ User Guide & Tool Map: [USER_GUIDE.md](./USER_GUIDE.md) (Plain-English walkthrou
 | Exposure Scanner & Multi-RPC Failover | **Live Verified** | Verified via live BSC Mainnet/Testnet RPCs, live CoinGecko price feed, and headless Chromium checks; optional BscScan key unlocks historical clustering |
 | Nym Mixnet Tunnel, Bypass Guard & SHA-256 Cert | **Live Verified** | Verified via `@nymproject/mix-fetch`, same-service Echo IP (`clearIp !== mixnetIp`), simulated disconnect Bypass Suite, and canonical SHA-256 verification |
 | `AuditRegistry.sol` (Chain ID 97) | **Live Testnet Verified** | Deployed & anchored on BSC Testnet ([Contract](https://testnet.bscscan.com/address/0x069e4bc6e93ae8c136c8ca61247562bf0d7de131), [Anchor Tx](https://testnet.bscscan.com/tx/0x72c067d83d1934f14d53c45816ad5773cdcacaaab70e337c22357da7bb7921f3)) |
-| Clean & Unlink + AnomaPay Keyring | **Plan & Local Keyring** | Generates real cryptographic `PayAddress` (`@anomaorg/anoma-app-sdk`); mainnet settlement is not automated |
-| Sybil Proof (`@semaphore-protocol/core` v4) | **Local Prototype** | Real identity commitment, Merkle root, and nullifier check; no on-chain Groth16 verifier deployed yet |
+| Migration Planner (`03`) + AnomaPay Keyring | **Plan & Local Keyring** | Planning tool only; generates real cryptographic `PayAddress` (`@anomaorg/anoma-app-sdk`); mainnet settlement is not automated |
+| Sybil Lab (Beta) (`@semaphore-protocol/core` v4) | **Local Prototype** | Experimental local prototype; real identity commitment, Merkle root, and nullifier check; no on-chain Groth16 verifier deployed yet |
 
 ---
 
@@ -35,11 +35,11 @@ User Guide & Tool Map: [USER_GUIDE.md](./USER_GUIDE.md) (Plain-English walkthrou
 
 Every time a BNB Chain wallet queries a public RPC node or block explorer, the node operator can log the user's home IP address alongside the queried wallet address, linking physical network identity to on-chain wealth and activity. Users who then try to migrate to a fresh wallet often leak their identity anyway through 1:1 amount correlation, rapid timing, or direct gas funding.
 
-Unlinked solves this in a unified 4-step workflow:
-1. **Exposure Scanner (`01`):** Queries BNB Chain RPC (`eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, BEP-20 `balanceOf`) over Nym Mixnet and computes an Exposure Score (`0-100`), linked wallet graph, and optional CEX/timezone heuristics.
-2. **Clean & Unlink (`02`):** Guides migration with an **Anti-Leak Guard** (blocking direct gas funding, single-chunk 1:1 amounts, and sub-15-minute timing), generates a cryptographic **AnomaPay Shielded Keyring & PayAddress Preview** (`@anomaorg/anoma-app-sdk`), and supports real BSC Testnet broadcasts via EIP-1193 (`MetaMask`/`Rabby`).
-3. **Nym Routing & Bypass Guard (`03`):** Routes RPC and API calls through `@nymproject/mix-fetch` (with Smart Fallback by default and an optional fail-closed **Strict Bypass Guard**), runs same-service Echo IP comparisons (`api.ipify.org`), benchmarks 3 real BNB Chain RPC flows, and exports a Markdown/JSON Privacy Audit Certificate.
-4. **Sybil Reputation Prototype (`04`):** Demonstrates single-use human identity commitments using `@semaphore-protocol/core` v4.
+Unlinked solves this in a unified workflow:
+1. **Wallet Audit (`01`):** Queries BNB Chain RPC (`eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, BEP-20 `balanceOf`) over Nym Mixnet and computes an Exposure Score (`0-100`, heuristic indicator), linked wallet graph, and optional CEX/timezone heuristics.
+2. **Connection Privacy (`02`):** Routes RPC and API calls through `@nymproject/mix-fetch` (with Smart Fallback by default and an optional fail-closed **Strict Bypass Guard**), runs same-service Echo IP comparisons (`api.ipify.org`), benchmarks 3 real BNB Chain RPC flows, and exports a Markdown/JSON Privacy Audit Certificate.
+3. **Migration Planner (`03`):** Planning tool only. Guides migration with an **Anti-Leak Guard** (checking direct gas funding, single-chunk 1:1 amounts, and sub-15-minute timing), generates a cryptographic **AnomaPay Shielded Keyring & PayAddress Preview** (`@anomaorg/anoma-app-sdk`), and supports real BSC Testnet demo broadcasts via EIP-1193 (`MetaMask`/`Rabby`).
+4. **Sybil Lab (Beta):** Experimental local prototype demonstrating single-use Semaphore v4 identity commitments and nullifier checks (no on-chain Groth16 verifier deployed).
 
 ---
 

@@ -50,7 +50,7 @@ export function ExposureScanner({
   onProceedToClean,
 }: ExposureScannerProps) {
   const [inputAddress, setInputAddress] = useState(
-    report?.address ?? "0x742d35Cc6634C0532925a3b844Bc454e4438f44e"
+    report?.address ?? ""
   );
   const [walletJustConnected, setWalletJustConnected] = useState(false);
 
@@ -93,7 +93,7 @@ export function ExposureScanner({
           className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl dark:bg-emerald-400/[0.05]"
         />
 
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-700 dark:text-amber-300">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -105,39 +105,6 @@ export function ExposureScanner({
             <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base">
               Discover what others can learn from your BNB Chain wallet and verify how your RPC requests are routed. No wallet connection or signature required.
             </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setInputAddress("0x742d35Cc6634C0532925a3b844Bc454e4438f44e");
-                onLoadDemo("whale");
-              }}
-              className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-amber-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-amber-400/40 dark:hover:bg-white/[0.06]"
-            >
-              Scenario Preview: Exposed Whale (87/100)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setInputAddress("0x4b2190C8E1124f9b7D002A34890e7712C91a2B10");
-                onLoadDemo("farmer");
-              }}
-              className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-rose-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-rose-400/40 dark:hover:bg-white/[0.06]"
-            >
-              Scenario Preview: Sybil Cluster (92/100)
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setInputAddress("0x9f0271B44a90E112c38d8a1044e20911f8843C11");
-                onLoadDemo("fresh");
-              }}
-              className="rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-all hover:border-emerald-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06]"
-            >
-              Scenario Preview: Unlinked Wallet (12/100)
-            </button>
           </div>
         </div>
 
@@ -154,7 +121,7 @@ export function ExposureScanner({
           </div>
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !inputAddress.trim()}
             className="flex items-center justify-center gap-2 rounded-2xl bg-zinc-950 px-7 py-4 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-zinc-800 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
             {loading ? (
@@ -186,6 +153,42 @@ export function ExposureScanner({
               : "Connect Wallet"}
           </button>
         </form>
+
+        <div className="relative mt-4 flex flex-wrap items-center gap-2 border-t border-zinc-200/70 pt-4 dark:border-white/[0.06]">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Try a Demo (Offline Scenario Preview):
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setInputAddress("0x742d35Cc6634C0532925a3b844Bc454e4438f44e");
+              onLoadDemo("whale");
+            }}
+            className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 transition-all hover:border-amber-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-amber-400/40 dark:hover:bg-white/[0.06]"
+          >
+            Scenario Preview: Exposed Whale (87/100)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setInputAddress("0x4b2190C8E1124f9b7D002A34890e7712C91a2B10");
+              onLoadDemo("farmer");
+            }}
+            className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 transition-all hover:border-rose-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-rose-400/40 dark:hover:bg-white/[0.06]"
+          >
+            Scenario Preview: Sybil Cluster (92/100)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setInputAddress("0x9f0271B44a90E112c38d8a1044e20911f8843C11");
+              onLoadDemo("fresh");
+            }}
+            className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 transition-all hover:border-emerald-400/60 hover:bg-white active:scale-[0.98] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:border-emerald-400/40 dark:hover:bg-white/[0.06]"
+          >
+            Scenario Preview: Unlinked Wallet (12/100)
+          </button>
+        </div>
 
         {walletJustConnected && !loading && (
           <div className="relative mt-3 flex items-center justify-between rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-800 dark:text-emerald-200">
@@ -324,7 +327,7 @@ export function ExposureScanner({
                   Risk: {report.riskLevel}
                 </p>
                 <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Indicator based on analyzed public signals, not a guarantee of anonymity.
+                  Exposure Score is a heuristic indicator, not an anonymity or security guarantee.
                 </p>
               </div>
 
@@ -375,7 +378,7 @@ export function ExposureScanner({
                 {report.bnbBalance} BNB | Sent Txs (Nonce): {report.txCount}
               </p>
               <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                Token balances are publicly readable on BNB Chain.
+                Public Balance &amp; Transaction Activity: balances and sent tx counts are readable by anyone on BNB Chain.
               </p>
             </div>
 
@@ -667,20 +670,12 @@ export function ExposureScanner({
       {!report && !loading && (
         <section className="rounded-2xl border border-dashed border-zinc-300 bg-white/70 p-8 text-center dark:border-white/[0.1] dark:bg-[#111214]/70">
           <p className="text-base font-semibold text-zinc-900 dark:text-white">
-            New here? Try a 1-click audit in 3 seconds
+            Paste any BNB Chain address above to run a live audit
           </p>
           <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-            Run a live BNB Chain RPC scan on the prefilled address, or load an offline scenario to see a full cluster graph immediately.
+            No wallet connection or signature required. Or load an offline Scenario Preview below to see how an audit report looks before scanning your own address.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => onScanAddress(inputAddress.trim())}
-              className="flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition-all hover:bg-zinc-800 active:scale-[0.985] dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
-            >
-              <Search className="h-3.5 w-3.5" />
-              Run Live Scan Now
-            </button>
             <button
               type="button"
               onClick={() => {
@@ -689,7 +684,7 @@ export function ExposureScanner({
               }}
               className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs font-medium text-zinc-800 transition-all hover:bg-zinc-50 active:scale-[0.985] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-200 dark:hover:bg-white/[0.08]"
             >
-              View Full Cluster Example (Scenario)
+              Load Offline Scenario Preview (Exposed Whale)
             </button>
           </div>
         </section>

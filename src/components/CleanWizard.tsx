@@ -496,17 +496,17 @@ export function CleanWizard({
           <div className="mt-6 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-4">
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
               <Sparkles className="h-4 w-4" />
-              Avoid Looking Like a Bot
+              Experimental Activity Credential
             </div>
             <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
-              Your fresh wallet has zero history. Mint a single-use ZK Clean Reputation Proof so airdrops know you are a real user.
+              Explore a local Semaphore identity prototype. This does not verify human identity, unique personhood, or provide an on-chain credential.
             </p>
             <button
               type="button"
               onClick={onProceedToSybilProof}
               className="mt-3 w-full rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 transition-all hover:bg-amber-400 active:scale-[0.98]"
             >
-              Mint Sybil Proof for Fresh Wallet
+              Explore Sybil Lab
             </button>
           </div>
         </div>
