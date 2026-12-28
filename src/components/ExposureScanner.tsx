@@ -305,7 +305,7 @@ export function ExposureScanner({
               onClick={onProceedToClean}
               className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all duration-150 hover:bg-emerald-500 active:scale-[0.985] dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400"
             >
-              Clean &amp; Unlink This Wallet
+              Open Migration Planner
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -327,7 +327,7 @@ export function ExposureScanner({
                   Risk: {report.riskLevel}
                 </p>
                 <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Exposure Score is a heuristic indicator, not an anonymity or security guarantee.
+                  Direct RPC: balance &amp; sent tx count. Heuristic: activity window &amp; exchange links. Not an anonymity guarantee.
                 </p>
               </div>
 

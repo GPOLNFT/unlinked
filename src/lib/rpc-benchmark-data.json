@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-28T21:16:00.165Z",
+  "measuredAt": "2026-12-28T21:40:43.671Z",
   "totalEndpoints": 8,
   "reachableCount": 6,
   "cloudflareEdgeCount": 2,
@@ -9,8 +9,8 @@
       "url": "https://bsc-dataseed.binance.org/",
       "reachable": true,
       "successRate": "3/3",
-      "medianMs": 75,
-      "blockNumber": 142054283,
+      "medianMs": 76,
+      "blockNumber": 142057580,
       "edgeProxy": "Direct / Unknown",
       "lastError": null
     },
@@ -19,8 +19,8 @@
       "url": "https://bsc-dataseed1.binance.org/",
       "reachable": true,
       "successRate": "3/3",
-      "medianMs": 68,
-      "blockNumber": 142054284,
+      "medianMs": 63,
+      "blockNumber": 142057581,
       "edgeProxy": "Direct / Unknown",
       "lastError": null
     },
@@ -29,8 +29,8 @@
       "url": "https://bsc-dataseed1.defibit.io/",
       "reachable": true,
       "successRate": "3/3",
-      "medianMs": 66,
-      "blockNumber": 142054285,
+      "medianMs": 63,
+      "blockNumber": 142057582,
       "edgeProxy": "Direct / Unknown",
       "lastError": null
     },
@@ -39,8 +39,8 @@
       "url": "https://bsc-dataseed1.ninicoin.io/",
       "reachable": true,
       "successRate": "3/3",
-      "medianMs": 69,
-      "blockNumber": 142054286,
+      "medianMs": 70,
+      "blockNumber": 142057583,
       "edgeProxy": "Direct / Unknown",
       "lastError": null
     },
@@ -49,8 +49,8 @@
       "url": "https://bsc-rpc.publicnode.com",
       "reachable": true,
       "successRate": "3/3",
-      "medianMs": 92,
-      "blockNumber": 142054288,
+      "medianMs": 89,
+      "blockNumber": 142057584,
       "edgeProxy": "Cloudflare (cf-ray)",
       "lastError": null
     },
@@ -59,8 +59,8 @@
       "url": "https://1rpc.io/bnb",
       "reachable": true,
       "successRate": "3/3",
-      "medianMs": 160,
-      "blockNumber": 142054286,
+      "medianMs": 336,
+      "blockNumber": 142057584,
       "edgeProxy": "Cloudflare (cf-ray)",
       "lastError": null
     },

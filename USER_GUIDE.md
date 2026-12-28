@@ -20,22 +20,22 @@ flowchart LR
     Net["Network: BSC Mainnet / Testnet"]
     Nym["Nym: ON / Offline"]
     Theme["Light / Dark"]
+    Lab["Advanced Lab (Sybil Prototype)"]
     Guide["How to Use"]
     Gear["Settings Gear (BscScan Key)"]
   end
-  subgraph Nav["Primary Workflow + Lab"]
+  subgraph Nav["Primary 3-Tab Workflow"]
     direction LR
     T1["01 Wallet Audit"] --> T2["02 Connection Privacy"]
     T2 --> T3["03 Migration Planner"]
-    T3 --> T4["Lab: Sybil Lab (Beta)"]
   end
 ```
 
 ```text
 +---------------------------------------------------------------------------------------------------+
-| [Unlinked Logo -> Home]            [BSC Mainnet v] [Nym: ON/Offline] [Theme] [How to Use] [Gear]  |
+| [Unlinked Logo -> Home]     [BSC Mainnet v] [Nym] [Theme] [Advanced Lab] [How to Use] [Gear]      |
 +---------------------------------------------------------------------------------------------------+
-|  [ 01 Wallet Audit ]   [ 02 Connection Privacy ]   [ 03 Migration Planner ]   [ Lab: Sybil Lab ]  |
+|  [ 01 Wallet Audit ]           [ 02 Connection Privacy ]           [ 03 Migration Planner ]       |
 +---------------------------------------------------------------------------------------------------+
 ```
 
@@ -44,7 +44,7 @@ flowchart LR
 - **Nym Mixnet (`ON / Offline`):** Toggles routing of outbound RPC and explorer requests through the Nym Mixnet privacy tunnel. Handshake takes 10 to 25 seconds; if your local ISP/network blocks the gateway, it switches to `Offline` and Smart Fallback keeps your scan working.
 - **How to Use:** Opens the built-in User Guide, Tool Map, Methodology, and FAQ.
 - **Settings (Gear Icon):** Optional free BscScan / Etherscan v2 API key input. Adding a key unlocks historical transaction analysis (exchange links, linked wallets graph, and probabilistic timezone window). Without a key, live on-chain balances and outbound nonce still work.
-- **Navigation Tabs:** `01 Wallet Audit` -> `02 Connection Privacy` -> `03 Migration Planner` -> `Lab: Sybil Lab (Beta)`.
+- **Navigation Tabs:** `01 Wallet Audit` -> `02 Connection Privacy` -> `03 Migration Planner`, plus `Advanced Lab` in the top bar for the experimental Sybil prototype.
 
 ---
 
@@ -75,7 +75,7 @@ If Nym fails to connect, an amber banner appears:
 ### Bottom Sections
 - **What a Stranger Can Learn:** Breaks down every factor that raised your score and its point contribution, plus an **Activity Status** chip (`Activity Threshold Met` if 15+ outbound nonce, otherwise `New / Unproven`).
 - **Linked Wallets Cluster Graph:** Visualizes funding, gas sponsor, and exchange connections around the address (shows subtle `Key Needed` placeholders when no BscScan key is set).
-- **Clean & Unlink This Wallet:** Takes your scanned address into Tab 02.
+- **Open Migration Planner:** Takes your scanned address into Tab 03 (`Migration Planner`).
 
 *Note: The three `Scenario:` buttons (`Exposed Whale 87/100`, `Sybil Cluster 92/100`, `Unlinked Wallet 12/100`) are offline illustrative presets, not live scans of your wallet.*
 

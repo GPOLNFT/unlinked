@@ -1,13 +1,13 @@
 "use client";
 
 import {
+  FlaskConical,
   HelpCircle,
   Moon,
   Radio,
   Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   Sun,
 } from "lucide-react";
 import type { NetworkId } from "@/lib/types";
@@ -32,13 +32,11 @@ const TABS: {
   id: ActiveTab;
   step: string;
   label: string;
-  secondary?: boolean;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "scanner", step: "01", label: "Wallet Audit", icon: Search },
   { id: "nym", step: "02", label: "Connection Privacy", icon: Radio },
   { id: "clean", step: "03", label: "Migration Planner", icon: ShieldCheck },
-  { id: "reputation", step: "Lab", label: "Sybil Lab (Beta)", secondary: true, icon: Sparkles },
 ];
 
 export function UnlinkedLogo() {
@@ -192,6 +190,19 @@ export function Navbar({
 
             <button
               type="button"
+              onClick={() => onTabChange("reputation")}
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-2 text-xs font-medium shadow-xs transition-all active:scale-[0.98] ${
+                activeTab === "reputation"
+                  ? "border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                  : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-white/[0.08] dark:bg-[#111214] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
+              }`}
+            >
+              <FlaskConical className="h-3.5 w-3.5 text-amber-500" />
+              <span className="hidden sm:inline">Advanced Lab</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenHowToUse}
               className="flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 shadow-xs transition-all hover:bg-zinc-50 active:scale-[0.98] dark:border-white/[0.08] dark:bg-[#111214] dark:text-zinc-200 dark:hover:bg-white/[0.06]"
             >
@@ -210,9 +221,9 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Second Tier: Responsive 2x2 on Mobile, Single-Row Segmented Nav on Desktop */}
+        {/* Second Tier: 3-Tab Primary Workflow Nav */}
         <div className="pb-4">
-          <nav className="grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-200/80 bg-zinc-100/80 p-1.5 sm:flex sm:items-center dark:border-white/[0.06] dark:bg-white/[0.03]">
+          <nav className="grid grid-cols-3 gap-1.5 rounded-2xl border border-zinc-200/80 bg-zinc-100/80 p-1.5 sm:flex sm:items-center dark:border-white/[0.06] dark:bg-white/[0.03]">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -221,9 +232,7 @@ export function Navbar({
                   key={tab.id}
                   type="button"
                   onClick={() => onTabChange(tab.id)}
-                  className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.985] sm:px-4 sm:text-[13px] ${
-                    tab.secondary ? "sm:flex-none opacity-85" : "sm:flex-1"
-                  } ${
+                  className={`flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-semibold transition-all duration-150 active:scale-[0.985] sm:flex-1 sm:px-4 sm:text-[13px] ${
                     active
                       ? "bg-white text-zinc-950 shadow-[0_1px_3px_rgba(0,0,0,0.08)] dark:bg-white/[0.11] dark:text-white dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)]"
                       : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
