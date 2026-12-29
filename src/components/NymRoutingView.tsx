@@ -597,9 +597,13 @@ export function NymRoutingView({
             )}
             {!certificateComplete && (
               <p className="text-[11px] text-amber-600 dark:text-amber-300">
-                {echoResult || benchmarks.length > 0
-                  ? "Checks ran, but Nym Mixnet was offline. Certificate exports as incomplete until Nym verifies."
-                  : "Click Verify My Connection first to populate your certificate."}
+                {runAllStatus !== null
+                  ? "Verification in progress..."
+                  : echoResult || benchmarks.length > 0
+                    ? mixnetStatus === "connected"
+                      ? "Partial checks complete. Click Verify My Connection to complete Echo IP and 3-Flow Mixnet proof."
+                      : "Checks ran, but Nym Mixnet was offline. Certificate exports as incomplete until Nym verifies."
+                    : "Click Verify My Connection first to populate your certificate."}
               </p>
             )}
             {certificateComplete && (
