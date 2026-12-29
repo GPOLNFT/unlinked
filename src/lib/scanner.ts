@@ -467,7 +467,16 @@ export async function scanBscWallet(params: {
   }
 
   // Deterministic exposure scoring
-  const factors: ExposureFactor[] = [];
+  const factors: ExposureFactor[] = [
+    {
+      id: "base-visibility",
+      title: "Public Address Baseline",
+      severity: "low",
+      points: 8,
+      summary:
+        "Any public BNB Chain address is readable on-chain without permission or wallet signature.",
+    },
+  ];
   let score = 8; // Base public ledger visibility
 
   if (txCount >= 100) {
@@ -506,7 +515,7 @@ export async function scanBscWallet(params: {
     score += 25;
     factors.push({
       id: "balance",
-      title: `High Visible Balance (~$${totalUsd.toLocaleString()})`,
+      title: `High Visible Balance (~$${totalUsd.toLocaleString("en-US")})`,
       severity: "critical",
       points: 25,
       summary: "Visible net worth attracts targeted phishing and social engineering.",
@@ -515,7 +524,7 @@ export async function scanBscWallet(params: {
     score += 12;
     factors.push({
       id: "balance",
-      title: `Visible Public Balance (~$${totalUsd.toLocaleString()})`,
+      title: `Visible Public Balance (~$${totalUsd.toLocaleString("en-US")})`,
       severity: "medium",
       points: 12,
       summary: "Public token and BNB balances are readable by anyone given the address.",

@@ -985,22 +985,22 @@ export function NymRoutingView({
               <table className="w-full text-left text-xs tabular-nums">
                 <thead>
                   <tr className="border-b border-zinc-200/80 text-zinc-500 dark:border-white/[0.07] dark:text-zinc-400">
-                    <th className="pb-2 font-medium">Flow</th>
-                    <th className="pb-2 font-medium">Clearnet</th>
-                    <th className="pb-2 font-medium">Mixnet</th>
+                    <th className="pb-2 pr-4 font-medium">Flow</th>
+                    <th className="pb-2 pr-4 font-medium">Clearnet</th>
+                    <th className="pb-2 pr-4 font-medium">Mixnet</th>
                     <th className="pb-2 font-medium">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200/70 dark:divide-white/[0.05]">
                   {benchmarks.map((b) => (
                     <tr key={b.flowName}>
-                      <td className="py-2.5 font-medium text-zinc-900 dark:text-white">
+                      <td className="py-2.5 pr-4 font-medium text-zinc-900 dark:text-white">
                         {b.flowName}
                       </td>
-                      <td className="py-2.5 font-mono text-zinc-600 dark:text-zinc-300">
+                      <td className="py-2.5 pr-4 font-mono text-zinc-600 dark:text-zinc-300">
                         {b.clearnetMs !== null ? `${b.clearnetMs} ms` : "-"}
                       </td>
-                      <td className="py-2.5 font-mono text-emerald-600 dark:text-emerald-300">
+                      <td className="py-2.5 pr-4 font-mono text-emerald-600 dark:text-emerald-300">
                         {b.mixnetMs !== null ? `${b.mixnetMs} ms` : "-"}
                       </td>
                       <td className="py-2.5 text-zinc-500 dark:text-zinc-400">{b.status}</td>
@@ -1135,7 +1135,7 @@ export function NymRoutingView({
             type="button"
             disabled={anchoring || !registryAddress.trim()}
             onClick={handleAnchorCertificate}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 transition-all hover:bg-amber-400 disabled:opacity-50"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-zinc-950 transition-all hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-500 dark:disabled:bg-white/[0.08] dark:disabled:text-zinc-400"
           >
             {anchoring ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
             Anchor Certificate Hash
@@ -1191,7 +1191,7 @@ export function NymRoutingView({
               <span className="font-mono">scripts/benchmark-rpcs.mjs</span>. {rpcBenchmarkData.cloudflareEdgeCount}/{rpcBenchmarkData.reachableCount} reachable endpoints sit behind Cloudflare edge logging.
             </p>
           </div>
-          <span className="rounded-full bg-zinc-100 px-3 py-1 font-mono text-[11px] text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-300">
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-zinc-100 px-3 py-1 font-mono text-[11px] text-zinc-600 dark:bg-white/[0.06] dark:text-zinc-300">
             Multi-RPC Failover Active
           </span>
         </div>

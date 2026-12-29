@@ -68,7 +68,7 @@ export function ExposureScanner({
     ? "#71717a"
     : score >= 75
       ? "#f43f5e"
-      : score >= 50
+      : score >= 25
         ? "#f59e0b"
         : "#10b981";
 
@@ -76,7 +76,7 @@ export function ExposureScanner({
     ? "text-zinc-700 dark:text-zinc-300"
     : score >= 75
       ? "text-rose-600 dark:text-rose-400"
-      : score >= 50
+      : score >= 25
         ? "text-amber-600 dark:text-amber-400"
         : "text-emerald-600 dark:text-emerald-400";
 

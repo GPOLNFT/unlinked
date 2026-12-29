@@ -112,7 +112,7 @@ export function Navbar({
                 </span>
               </div>
               <p className="hidden truncate text-xs text-zinc-500 sm:block dark:text-zinc-400">
-                Understand your wallet privacy. Protect your network connection.
+                See what they see. Verify your privacy.
               </p>
             </div>
           </button>
@@ -122,7 +122,7 @@ export function Navbar({
               aria-label="Select BNB Network"
               value={network}
               onChange={(e) => onNetworkChange(e.target.value as NetworkId)}
-              className="hidden h-[34px] shrink-0 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 pr-7 text-xs font-medium text-zinc-800 shadow-xs transition-colors focus:border-zinc-400 focus:outline-none sm:block dark:border-white/[0.08] dark:bg-[#111214] dark:text-zinc-200 dark:focus:border-white/25"
+              className="hidden h-[34px] min-w-[126px] shrink-0 whitespace-nowrap rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-800 shadow-xs transition-colors focus:border-zinc-400 focus:outline-none sm:inline-block dark:border-white/[0.08] dark:bg-[#111214] dark:text-zinc-200 dark:focus:border-white/25"
             >
               <option value="bsc-mainnet">BSC Mainnet</option>
               <option value="bsc-testnet">BSC Testnet</option>

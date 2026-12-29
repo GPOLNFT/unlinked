@@ -160,7 +160,10 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#FBFBFC] text-zinc-950 transition-colors duration-300 dark:bg-[#08090A] dark:text-zinc-100">
       <Navbar
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
         network={network}
         onNetworkChange={setNetwork}
         mixnetEnabled={mixnetEnabled}
@@ -179,13 +182,13 @@ export default function HomePage() {
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-500 font-mono text-[11px] font-bold text-zinc-950">
               {activeTab === "scanner"
                 ? report
-                  ? "2"
+                  ? "✓"
                   : "1"
-                : activeTab === "clean"
-                  ? "3"
-                  : activeTab === "nym"
-                    ? "4"
-                    : "✓"}
+                : activeTab === "nym"
+                  ? "2"
+                  : activeTab === "clean"
+                    ? "3"
+                    : "Lab"}
             </span>
             <p className="font-medium text-zinc-800 dark:text-zinc-200">
               {activeTab === "scanner" && !report && (
