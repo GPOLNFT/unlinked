@@ -4,7 +4,7 @@
 
 Unlinked is not a wallet. Think of it as a pair of binoculars looking at your BNB Chain address from the outside. It reads only public on-chain data and answers two practical questions: **"What could a stranger learn by inspecting this address?"** and **"How can I leave fewer network and on-chain traces when I use or move funds?"**
 
-Pasting an address is completely safe. Nobody can withdraw funds or sign anything with a public address. Clicking **Connect Wallet** only reads your public address (zero signatures). The only action that asks for a wallet signature is the optional **Send Live BSC Testnet Tx** button in Tab 02, which uses test tBNB on BSC Testnet (never real mainnet funds).
+Pasting an address is completely safe. Nobody can withdraw funds or sign anything with a public address. Clicking **Connect Wallet** only reads your public address (zero signatures). The only actions that ask for a wallet signature are the optional **Anchor Certificate Hash** in Tab 02 and **Send Live BSC Testnet Tx** in Tab 03, both on BSC Testnet (never real mainnet funds).
 
 ---
 

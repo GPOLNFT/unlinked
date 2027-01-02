@@ -17,9 +17,9 @@ User Guide & Tool Map: [USER_GUIDE.md](./USER_GUIDE.md) (Plain-English walkthrou
 ## 60-Second Quickstart & Honest Scope
 
 1. **Tab 01 (`Wallet Audit`):** Paste any BNB Chain address and click **Scan My Wallet**. Smart Fallback is enabled by default so scans still complete if your ISP blocks the Nym gateway.
-2. **Tab 02 (`Migration Planner`):** Plan uneven split chunks, 15+ minute delays, and zero direct gas links until **Migration Plan Checks Passed** turns green (planning tool only).
-3. **Tab 03 (`Connection Privacy`):** Click **Verify My Connection** to run Echo IP (`api.ipify.org`), 3-Flow RPC latency, and the 3-Step Bypass Suite, then export your SHA-256 Privacy Audit Certificate.
-4. **Tab 04 (`Sybil Lab (Beta)`):** Test single-use Semaphore v4 nullifier protection locally.
+2. **Tab 02 (`Connection Privacy`):** Click **Verify My Connection** to run Echo IP (`api.ipify.org`), 3-Flow RPC latency, and the 3-Step Bypass Suite, then export and verify your SHA-256 Privacy Audit Certificate.
+3. **Tab 03 (`Migration Planner`):** Planning tool only. Plan uneven split chunks, 15+ minute delays, and zero direct gas links until **Migration Plan Checks Passed** turns green.
+4. **Top Bar (`Advanced Lab`):** Test single-use Semaphore v4 nullifier protection locally (experimental local prototype).
 
 | Module | Verification Level | Scope Notes |
 |---|---|---|
@@ -70,7 +70,7 @@ Unlinked solves this in a unified workflow:
 | Wallet BNB Balance | `eth_getBalance` | 98 | 372 |
 | Wallet Nonce / Tx Count | `eth_getTransactionCount` | 94 | 700 |
 
-*(Note: Users can re-run live Echo IP, 3-Flow Benchmark, and real fail-closed Bypass Guard tests directly inside the `03 Nym Routing` tab and download a timestamped `.md` or `.json` report.)*
+*(Note: Users can re-run live Echo IP, 3-Flow Benchmark, and real fail-closed Bypass Guard tests directly inside the `02 Connection Privacy` tab and download a timestamped `.md` or `.json` report.)*
 
 ### Empirical BNB Chain Public RPC Benchmark (`scripts/benchmark-rpcs.mjs`)
 
@@ -89,7 +89,7 @@ To prove why network-level privacy and multi-RPC failover matter on BNB Chain, w
 
 ### On-Chain Audit Registry (`contracts/AuditRegistry.sol`)
 
-Unlinked includes `contracts/AuditRegistry.sol` (`UnlinkedAuditRegistry`, compiled with `solc` 0.9.0 to `src/lib/audit-registry-artifact.json`). Inside `03 Nym Routing`, users can deploy the registry to **BSC Testnet (Chain ID 97)** in 1 click via their connected wallet and anchor the canonical SHA-256 `contentHash` of their Privacy Audit Certificate (`anchorCertificate(bytes32 contentHash, string certificateId, bool mixnetVerified)`) for immutable on-chain timestamping. Note: `mixnetVerified` is a caller-submitted boolean; the contract proves SHA-256 certificate integrity and timestamping on-chain rather than independently attesting Nym network routing.
+Unlinked includes `contracts/AuditRegistry.sol` (`UnlinkedAuditRegistry`, compiled with `solc` 0.9.0 to `src/lib/audit-registry-artifact.json`). Inside `02 Connection Privacy` (`Advanced: BSC Testnet Certificate Anchor`), users can deploy the registry to **BSC Testnet (Chain ID 97)** in 1 click via their connected wallet and anchor the canonical SHA-256 `contentHash` of their Privacy Audit Certificate (`anchorCertificate(bytes32 contentHash, string certificateId, bool mixnetVerified)`) for immutable on-chain timestamping. Note: `mixnetVerified` is a caller-submitted boolean; the contract proves SHA-256 certificate integrity and timestamping on-chain rather than independently attesting Nym network routing.
 
 - **Verified BSC Testnet Contract:** [`0x069e4bc6e93ae8c136c8ca61247562bf0d7de131`](https://testnet.bscscan.com/address/0x069e4bc6e93ae8c136c8ca61247562bf0d7de131)
 - **Deploy Transaction:** [`0x6aae4826e8e8ead78c6b907ac67652a6dfa3c3c44acb41faa96c69072e0921c7`](https://testnet.bscscan.com/tx/0x6aae4826e8e8ead78c6b907ac67652a6dfa3c3c44acb41faa96c69072e0921c7)
@@ -104,6 +104,18 @@ Unlinked includes `contracts/AuditRegistry.sol` (`UnlinkedAuditRegistry`, compil
 - **Network Privacy:** `@nymproject/mix-fetch` (Nym Mixnet Sphinx tunnel + fail-closed Bypass Guard)
 - **Shielded Keyring Preview:** `@anomaorg/anoma-app-sdk` (UserKeyring & PayAddress derivation)
 - **Sybil Prototype:** `@semaphore-protocol/core` (Semaphore v4 Identity & Merkle Group)
+
+## Threat Model & Misuse Risks
+
+- **Primary Threat Addressed:** Public BNB Chain RPC nodes and block explorers observe the caller's IP address alongside queried wallet addresses, enabling off-chain correlation between physical network identity and on-chain balances/history.
+- **Smart Fallback Default vs. Strict Bypass Guard:** By default, **Smart Fallback** is enabled so first-time users and restrictive networks can still complete a scan if the Nym gateway times out. Users who require strict fail-closed privacy can toggle **Strict Bypass Guard ON** in `02 Connection Privacy` (which blocks clearnet fallback and logs `blocked-bypass` entries, verified in the 3-Step Bypass Suite).
+- **Documented Clearnet Exceptions:** Static Next.js assets load from Vercel CDN over HTTPS, and EIP-1193 wallet transactions (`MetaMask`/`Rabby`) broadcast through the user's configured browser wallet RPC.
+- **Defensive Scope & Misuse Boundaries:** Unlinked is a diagnostic, routing-verification, and migration-planning tool using public blockchain state. It does not custody funds, execute automated coin mixing, obfuscate illicit flows, or bypass sanctions/compliance controls.
+
+## Differentiation from Prior Work
+
+- **Vs. Block Explorers (BscScan) & Standard RPC Wallets:** Explorers and standard wallets send every balance/history query over direct clearnet and do not score linkability or verify network separation. Unlinked combines live exposure diagnostics with Nym Mixnet routing and multi-RPC failover.
+- **Vs. Generic VPNs:** A VPN shifts trust to a single VPN operator and provides no application-level routing ledger or tamper-evident proof. Unlinked routes RPC traffic through the decentralized Nym Mixnet, verifies exit IP separation on the exact same echo service, tests fail-closed bypass prevention, and exports a canonical SHA-256 audit certificate anchored on BSC Testnet.
 
 ## Known Limitations & Prototype Scope
 
